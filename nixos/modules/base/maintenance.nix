@@ -11,7 +11,7 @@ in {
     services.smartd = {
         enable = bare_metal;
         autodetect = true;
-        defaults.monitored = "-a -o on -S on -n standby,q -W 4,45,55 -s (S/../.././02|L/../01/./03) ";
+        defaults.monitored = "-a -o on -S on -n standby,q -W 4,45,60 -s (S/../.././02|L/../01/./03) ";
         notifications.systembus-notify.enable = true;
     };
     programs.git = {
