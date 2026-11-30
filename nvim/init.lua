@@ -129,6 +129,9 @@ if vim.fn.isdirectory("/home/fritz/Documents/brain") == 1 then
         legacy_commands = false,
         workspaces = {
             {name = "brain", path = "/home/fritz/Documents/brain"}
+        },
+        completion = {
+            min_chars = 1,
         }
     }
 end
