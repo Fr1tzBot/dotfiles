@@ -223,7 +223,7 @@ end
 vim.cmd("set clipboard+=unnamedplus")
 vim.opt.background = "dark"
 
---make bg transparent if sway is installed
+--make bg transparent if sway or niri is installed
 if vim.fn.executable("sway") == 1 or vim.fn.executable("niri") == 1 then
     vim.cmd("highlight Normal guibg=NONE ctermbg=NONE")
 end

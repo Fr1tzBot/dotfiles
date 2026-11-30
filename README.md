@@ -1,34 +1,11 @@
 # dotfiles
 
-## Currently Maintained Configs:
-- CLI:
-    - bash
-    - cava
-    - fastfetch
-    - foot
-    - git
-    - neovim
-    - ssh
-- GUI:
-    - mpv
-    - niri
-    - nixos
-    - noctalia
-
-## Archive Configs:
-- dunst
-- fuzzel
-- kitty
-- neofetch
-- sway-wm
-- swaylock
-- vim
-- waybar
-
-Archived configs are still deployed if their respective program is detected.
+This repo contains my dotfiles for my linux, macos, and android systems. All CLI configs will work anywhere with bash, but GUI/desktop configs use NixOS.
 
 ## Installation
-Everything can be installed by running the deploy script with `./bin/dfm-deploy`
+CLI configs can be installed by running the deploy script with `./bin/dfm-deploy`
+
+NixOS GUI configuration can be built and installed with `./bin/dfm-nixdeploy`
 
 ## Updating
 Once Dotfiles have been installed, you can update them with:
@@ -37,8 +14,22 @@ Once Dotfiles have been installed, you can update them with:
 
 followed by `dfm deploy` to copy over the new files
 
-on nixos, the config can be updated with `dfm nixdeploy`
+the `update` script updates package managers and other tools for various systems. `update --list` to see which ones are supported on your system.
 
-## Dependencies
-The scripts in `bin/` are written in **Bash**
+## Features:
+- DFM (DotFile Manager):
+    - `update` pulls the latest dotfiles from github
+    - `deploy` deploys CLI configurations
+    - `nixdeploy` deploys nixos configurations
+- CLI Program Support:
+    - bash - aliases, various cli scripts, and PATH management for brew
+    - cava - color gradient configuration
+    - fastfetch - info customization and battery info
+    - neovim - various language servers, nvim plugin management
+- Nix Hosts:
+    - antilles - thin client home desktop
+    - botzRus2 - main laptop
+    - huyang - octoprint server
+    - jesse - remote build LXC
+    - kickback - cloud-replacement service LXC
 
