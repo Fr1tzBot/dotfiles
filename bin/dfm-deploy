@@ -32,7 +32,7 @@ for prog in "${PROGS_HOME[@]}"; do
     dfm_install "$prog" "$TRIMMED_HOME" 0
 done
 
-PROGS_CONFIG=("foot" "mpv" "fastfetch" "nvim" "noctalia" "niri" "cava")
+PROGS_CONFIG=("mpv" "fastfetch" "nvim" "noctalia" "niri" "cava")
 for prog in "${PROGS_CONFIG[@]}"; do
     dfm_install "$prog" "$CONFIG" 1
 done

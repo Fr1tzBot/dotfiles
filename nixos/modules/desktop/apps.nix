@@ -1,6 +1,15 @@
 {pkgs, ...}: {
     programs.firefox.enable = true;
-    programs.foot.enable = true;
+    programs.foot = {
+        enable = true;
+        settings = {
+            "colors-dark" = {
+                alpha = 0.75;
+                background = "0A0A0F";
+                regular0 = "010101";
+            };
+        };
+    };
     programs.kdeconnect.enable = true;
 
     environment.systemPackages = with pkgs; [
