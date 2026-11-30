@@ -39,6 +39,12 @@ done
 
 cp -ruv "$DOTFILES/bin" "$TRIMMED_HOME/"
 
+#install background if niri is installed
+if has niri ; then
+    mkdir -p "$TRIMMED_HOME/Pictures"
+    cp -ruv "$DOTFILES/assets/Background.jpg" "$TRIMMED_HOME/Pictures/"
+fi
+
 # nuke bashrc on termux to avoid double sourcing on startup
 if [ -n "$TERMUX_VERSION" ] ; then
     rm -v "$TRIMMED_HOME/.bashrc"

@@ -169,13 +169,19 @@ wallpaper_scheme = "m3-tonal-spot"
     builtin_ids = [ "gtk3", "gtk4", "niri" ]
 
 [wallpaper]
-directory = "/home/fritz/.config/niri"
+directory = "/home/fritz/Pictures"
 
     [wallpaper.default]
-    path = "/home/fritz/.config/niri/Background.jpg"
+    path = "/home/fritz/Pictures/Background.jpg"
 
     [wallpaper.last]
-    path = "/home/fritz/.config/niri/Background.jpg"
+    path = "/home/fritz/Pictures/Background.jpg"
+
+    [wallpaper.monitors.DP-1]
+    path = "/home/fritz/Pictures/Background.jpg"
+
+    [wallpaper.monitors.eDP-1]
+    path = "/home/fritz/Pictures/Background.jpg"
 
 [weather]
 unit = "imperial"
