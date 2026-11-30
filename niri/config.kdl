@@ -225,8 +225,6 @@ layout {
 // which may be more convenient to use.
 // See the binds section below for more spawn examples.
 
-// This line starts waybar, a commonly used bar for Wayland compositors.
-// spawn-at-startup "waybar"
 spawn-at-startup "noctalia"
 
 // To run a shell command (with variables, pipes, etc.), use spawn-sh-at-startup:
@@ -338,7 +336,7 @@ binds {
     Mod+D hotkey-overlay-title="Run an Application: noctalia launcher" { spawn "noctalia" "msg" "panel-open" "launcher"; }
 
     //Mac specific binds
-    XF86Search allow-when-locked=false { spawn "fuzzel"; }
+    XF86Search allow-when-locked=false { spawn "noctalia" "msg" "panel-open" "launcher"; }
 
     // Use spawn-sh to run a shell command. Do this if you need pipes, multiple commands, etc.
     // Note: the entire command goes as a single argument. It's passed verbatim to `sh -c`.
@@ -612,8 +610,6 @@ binds {
 
     // The quit action will show a confirmation dialog to avoid accidental exits.
     Mod+Shift+E { quit; }
-    //Config reload for waybar
-    Mod+Shift+C { spawn-sh "killall -SIGUSR2 waybar"; }
     Ctrl+Alt+Delete { quit; }
 
     // Powers off the monitors. To turn them back on, do any input like
