@@ -1,5 +1,12 @@
 #!/usr/bin/env bash
 
+# On NixOS, home-manager links these configs (nixos/home/); copying them would
+# block its activation. Exit 0 so `update` keeps going.
+if [ -e /etc/NIXOS ] ; then
+    echo "Configs are managed by home-manager on NixOS. Use 'dfm nixdeploy' instead."
+    exit 0
+fi
+
 TRIMMED_HOME=$(realpath -s "$HOME")
 DOTFILES="$TRIMMED_HOME/Documents/dotfiles"
 CONFIG="$TRIMMED_HOME/.config"
