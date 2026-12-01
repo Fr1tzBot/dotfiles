@@ -1,7 +1,9 @@
 {
     inputs = {
-        nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
         apple-silicon.url = "github:nix-community/nixos-apple-silicon";
+        home-manager.url = "github:nix-community/home-manager";
+        home-manager.inputs.nixpkgs.follows = "nixpkgs";
+        nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
         nixpkgs-asahi.follows = "apple-silicon/nixpkgs";
         # Pinned for Obsidian: Electron 45.4.1 breaks it (#16)
         nixpkgs-electron-pin.url = "github:NixOS/nixpkgs/04906337b6d53e8bb0eaf0470ae9f070a4d4eb55";
@@ -22,6 +24,7 @@
                     ./hosts/antilles
                     ./modules/base
                     ./modules/cli.nix
+                    ./modules/home.nix
                     ./modules/dev.nix
                     ./modules/desktop
                 ];
@@ -35,6 +38,7 @@
                     ./hosts/botzRus2
                     ./modules/base
                     ./modules/cli.nix
+                    ./modules/home.nix
                     ./modules/dev.nix
                     ./modules/desktop
                     ./modules/mesa
@@ -48,6 +52,7 @@
                     ./hosts/huyang
                     ./modules/base
                     ./modules/cli.nix
+                    ./modules/home.nix
                     ./modules/dev.nix
                     ./modules/desktop
                 ];
@@ -55,6 +60,7 @@
             # Remote build LXC
             jesse = nixpkgs.lib.nixosSystem {
                 system = "x86_64-linux";
+                specialArgs = {inherit inputs;};
                 modules = [
                     ./hosts/jesse
                     ./modules/base/locale.nix
@@ -64,11 +70,13 @@
                     ./modules/base/security.nix
                     ./modules/base/users.nix
                     ./modules/cli.nix
+                    ./modules/home.nix
                 ];
             };
             # Cloud Replacement LXC
             kickback = nixpkgs.lib.nixosSystem {
                 system = "x86_64-linux";
+                specialArgs = {inherit inputs;};
                 modules = [
                     ./hosts/kickback
                     ./modules/base/locale.nix
@@ -78,6 +86,7 @@
                     ./modules/base/security.nix
                     ./modules/base/users.nix
                     ./modules/cli.nix
+                    ./modules/home.nix
                 ];
             };
         };
