@@ -3,9 +3,11 @@
         nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
         apple-silicon.url = "github:nix-community/nixos-apple-silicon";
         nixpkgs-asahi.follows = "apple-silicon/nixpkgs";
+        # Pinned for Obsidian: Electron 45.4.1 breaks it (#16)
+        nixpkgs-electron-pin.url = "github:NixOS/nixpkgs/04906337b6d53e8bb0eaf0470ae9f070a4d4eb55";
     };
 
-    outputs = {
+    outputs = inputs @ {
         nixpkgs,
         nixpkgs-asahi,
         apple-silicon,
@@ -15,6 +17,7 @@
             # Desktop PC
             antilles = nixpkgs.lib.nixosSystem {
                 system = "x86_64-linux";
+                specialArgs = {inherit inputs;};
                 modules = [
                     ./hosts/antilles
                     ./modules/base
@@ -26,6 +29,7 @@
             # Main Laptop
             botzRus2 = nixpkgs-asahi.lib.nixosSystem {
                 system = "aarch64-linux";
+                specialArgs = {inherit inputs;};
                 modules = [
                     apple-silicon.nixosModules.default
                     ./hosts/botzRus2
@@ -39,6 +43,7 @@
             # Octoprint PC
             huyang = nixpkgs.lib.nixosSystem {
                 system = "x86_64-linux";
+                specialArgs = {inherit inputs;};
                 modules = [
                     ./hosts/huyang
                     ./modules/base

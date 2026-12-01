@@ -1,4 +1,12 @@
-{pkgs, ...}: {
+{
+    pkgs,
+    inputs,
+    ...
+}: let
+    # Electron 45.4.1 breaks Obsidian: details.frame is undefined in its webRequest
+    # handler, so requests hang. Run it on 45.3.2 from a pinned nixpkgs instead (#16).
+    pinnedElectron = inputs.nixpkgs-electron-pin.legacyPackages.${pkgs.stdenv.hostPlatform.system}.electron;
+in {
     programs.firefox.enable = true;
     programs.foot = {
         enable = true;
@@ -21,7 +29,7 @@
         meld
         mpv
         nautilus
-        obsidian
+        (obsidian.override {electron = pinnedElectron;})
         webcord
         wl-clipboard-rs
     ];
