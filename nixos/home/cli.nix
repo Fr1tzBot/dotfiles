@@ -1,9 +1,24 @@
-{config, ...}: let
-    # Live link: points straight at the repo checkout, so edits apply without a rebuild.
-    live = path: config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Documents/dotfiles/${path}";
-in {
+{...}: {
     home.stateVersion = "26.05";
 
-    home.file.".gitconfig".source = live "git/.gitconfig";
-    xdg.configFile."fastfetch".source = ../../fastfetch;
+    home.file = {
+        ".bashrc".source = ../../bash/.bashrc;
+        ".bash_profile".source = ../../bash/.bash_profile;
+        ".bash_aliases".source = ../../bash/.bash_aliases;
+        ".dir_colors".source = ../../bash/.dir_colors;
+        ".hushlogin".source = ../../bash/.hushlogin;
+        ".launchscripts".source = ../../bash/.launchscripts;
+        ".gitconfig".source = ../../git/.gitconfig;
+        ".ssh/config".source = ../../ssh/.ssh/config;
+
+        "bin" = {
+            source = ../../bin;
+            recursive = true;
+        };
+    };
+    xdg.configFile = {
+        "fastfetch".source = ../../fastfetch;
+        "cava/config".source = ../../cava/config;
+        "nvim/init.lua".source = ../../nvim/init.lua;
+    };
 }

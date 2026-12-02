@@ -19,6 +19,11 @@
     - `iwd` over `wpa_supplicant` for wifi
     - auto nix cleanup
     - `fritz` user
+    - authorized ssh keys
+- #### home
+    - `home/cli.nix` on every host
+    - `home/desktop.nix` added by the desktop module
+    - all configs are read-only store links: edit the repo file, then `dfm nixdeploy`
 - #### cli
     - installs various command line tools I use
     - patched viu for real images in terminal

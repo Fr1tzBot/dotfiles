@@ -6,4 +6,5 @@
         ./mime.nix
         ./session.nix
     ];
+    home-manager.users.fritz.imports = [../../home/desktop.nix];
 }
