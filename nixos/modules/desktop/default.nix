@@ -1,5 +1,6 @@
 {...}: {
     imports = [
+        ../base
         ./apps.nix
         ./audio.nix
         ./fonts.nix

@@ -22,7 +22,6 @@
                 specialArgs = {inherit inputs;};
                 modules = [
                     ./hosts/antilles
-                    ./modules/base
                     ./modules/cli.nix
                     ./modules/home.nix
                     ./modules/dev.nix
@@ -36,7 +35,6 @@
                 modules = [
                     apple-silicon.nixosModules.default
                     ./hosts/botzRus2
-                    ./modules/base
                     ./modules/cli.nix
                     ./modules/home.nix
                     ./modules/dev.nix
@@ -50,7 +48,6 @@
                 specialArgs = {inherit inputs;};
                 modules = [
                     ./hosts/huyang
-                    ./modules/base
                     ./modules/cli.nix
                     ./modules/home.nix
                     ./modules/dev.nix
