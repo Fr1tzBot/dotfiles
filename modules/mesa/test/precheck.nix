@@ -1,5 +1,5 @@
 # Build products for test/precheck.sh. Not imported by the module.
-#   nix build --impure -f test/precheck.nix --argstr flake path:/abs/dotfiles/nixos -A toplevel
+#   nix build --impure -f test/precheck.nix --argstr flake path:/abs/dotfiles -A toplevel
 {
     flake,
     host ? "botzRus2",
