@@ -57,6 +57,11 @@ output "Apple Computer Inc Apple Panel 4533e685" {
     transform "normal"
 }
 
+output "Dell Inc. DELL 2007FP C95367AU4E6S" {
+    mode "1600x1200@60"
+    transform "normal"
+}
+
 
 // Settings that influence how windows are positioned and sized.
 // Find more information on the wiki:
