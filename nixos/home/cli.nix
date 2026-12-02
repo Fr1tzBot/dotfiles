@@ -17,7 +17,7 @@
         };
     };
     xdg.configFile = {
-        "fastfetch".source = ../../fastfetch;
+        "fastfetch/config.jsonrc".source = ../../fastfetch/config.jsonc;
         "cava/config".source = ../../cava/config;
         "nvim/init.lua".source = ../../nvim/init.lua;
     };
