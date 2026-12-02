@@ -51,8 +51,7 @@ cursor {
     xcursor-size 20
 }
 
-//Laptop Display
-output "eDP-1" {
+output "Apple Computer Inc Apple Panel 4533e685" {
     mode "2560x1600@60"
     scale 1.5
     transform "normal"
