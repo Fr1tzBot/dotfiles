@@ -13,7 +13,6 @@
         cava
         fastfetch
         htop
-        iw #??? may be able to get rid of
         neovim
         nmap
         restic #this should be done with services.restic later
