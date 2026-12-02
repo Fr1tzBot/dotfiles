@@ -1,14 +1,7 @@
-" Vim Configuration File
-" Author: @edurso
-" Modified by @Fr1tzBot
-
 " CONFIGURATION VARS
 
 let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
 let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
-
-" <leader>
-let mapleader=","
 
 " indent based on filetype
 "filetype plugin indent on
@@ -17,7 +10,7 @@ filetype indent on
 " COLORSCHEME
 
 syntax on
-colorscheme gruvbox
+colorscheme retrobox
 
 " COLORSCHEME END
 
@@ -29,34 +22,27 @@ set nostartofline
 set confirm
 set mouse=a
 set tabstop=4
-set softtabstop=0
 set shiftwidth=4
 set smartindent
 set cindent
 set expandtab
 set number
 set title
-set showcmd
 set cursorline
 set wildmenu
 set showmatch
-set emoji
 set noshowcmd
 set noshowmode
 set hls
 set ic
 set is
-set nocursorline
-set nocursorcolumn
 set scrolljump=5
 set lazyredraw
 set redrawtime=10000
 set synmaxcol=180
 set re=1
 set hidden
-set nobackup
 set nowritebackup
-set cmdheight=1
 set updatetime=300
 set shortmess+=c
 set signcolumn=yes
@@ -99,31 +85,6 @@ set stl+= " end
 
 " STATUSLINE END
 
-
-" FUNCTIONS
-
-" check if last inserted char is a backspace (used by coc pmenu)
-"function! s:check_back_space() abort
-"    let col = col('.') - 1
-"    return !col || getline('.')[col - 1]  =~# '\s'
-"endfunction
-
-" coc show documentation in window
-"function! s:show_documentation()
-"    if (index(['vim','help'], &filetype) >= 0)
-"        execute 'h '.expand('<cword>')
-"    elseif (coc#rpc#ready())
-"        call CocActionAsync('doHover')
-"    else
-"        execute '!' . &keywordprg . " " . expand('<cword>')
-"    endif
-"endfunction
-
-" FUNCTIONS END
-
-
-" COMMANDS
-
 " general
 au BufEnter * set fo-=c fo-=r fo-=o " stop annoying auto commenting on new lines
 "au FileType help wincmd L " open help in vertical split
@@ -154,91 +115,11 @@ noremap <C-j> <C-w>j
 nnoremap <C-k> <C-w>k
 nnoremap <C-l> <C-w>l
 
-" show mapping on all modes with F1
-"nmap <F1> <plug>(fzf-maps-n)
-"imap <F1> <plug>(fzf-maps-i)
-"vmap <F1> <plug>(fzf-maps-x)
-
-" new line in normal mode and back
-"map <Enter> o<ESC>
-"map <S-Enter> O<ESC>
-
 " use a different register for delete and paste
 nnoremap d "_d
 vnoremap d "_d
 vnoremap p "_dP
 nnoremap x "_x
-
-" list colorschemes
-nmap <leader>c :Colors<CR>
-nmap cs <leader>c
-
-" list files
-"nmap <leader>f :Files<CR>
-"nmap f <leader>f
-
-" list git commit history
-"nmap <leader>gc :Commits<CR>
-"nmap gc <leader>gc
-"nmap <leader>g gc
-
-" list open buffers
-"nmap <leader>b :Buffers<CR>
-
-" startify
-"nmap <leader>s :Startify<CR>
-"nmap s <leader>s
-
-" comment toggle
-"nmap cc <Plug>NERDCommenterToggle
-"vmap cc <Plug>NERDCommenterToggle<CR>gv
-
-" Refresh nvim (run init script again)
-"nmap <leader>r :so ~/.config/nvim/init.vim<CR>
-
-" show hackernews
-"nmap hn <C-w>v<C-w>l:HackerNews best<CR>J
-"nmap <leader>h hn
-
-" gradle key maps
-"nnoremap <F5> :!./gradlew deploy<CR>
-"nnoremap gb :!./gradlew build<CR>
-
-" formatter
-"nnoremap <F3> :Autoformat<CR>
-
-" nerdtree
-"nnoremap <C-n> :NERDTreeMirror<CR>:NERDTreeFocus<CR>
-
-" vundle
-"noremap <leader>pi :PluginInstall<CR>
-"noremap <leader>pu :PluginUpdate<CR>
-"noremap <leader>pu :PluginUpgrade<CR>
-"noremap <leader>ps :PluginStstus<CR>
-"noremap <leader>pc :PluginClean<CR>
-
-" coc
-"inoremap <silent><expr> <TAB>
-"            \ pumvisible() ? "\<C-n>" :
-"            \ <SID>check_back_space() ? "\<TAB>" :
-"            \ coc#refresh()
-"inoremap <expr><S-TAB> pumvisible() ? "\<C-p>" : "\<C-h>"
-"inoremap <expr> <cr> pumvisible() ? "\<C-y>" : "\<CR>"
-"nmap <silent> <C-a> <Plug>(coc-cursors-word)
-"xmap <silent> <C-a> <Plug>(coc-cursors-range)
-"nmap <silent> [g <Plug>(coc-diagnostic-prev)
-"nmap <silent> ]g <Plug>(coc-diagnostic-next)
-"nmap <leader>rn <Plug>(coc-rename)
-"nmap <leader>o :OR <CR>
-"nmap <leader>jd <Plug>(coc-definition)
-"nmap <leader>jy <Plug>(coc-type-definition)
-"nmap <leader>ji <Plug>(coc-implementation)
-"nmap <leader>jr <Plug>(coc-references)
-"nnoremap <silent> K :call <SID>show_documentation()<CR>
-"nmap <leader>a <Plug>(coc-codeaction-line)
-"xmap <leader>a <Plug>(coc-codeaction-selected)
-"nmap co :CocConfig<CR>
-"nmap cl :CocList<CR>
 
 " KEYMAPS END
 
