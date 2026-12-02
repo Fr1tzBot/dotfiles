@@ -1,6 +1,7 @@
 {
     lib,
     pkgs,
+    inputs,
     ...
 }: let
     # TEMPORARY: Obsidian Electron fix for older nixpkgs (#16, #30)
@@ -17,6 +18,7 @@
         then pkgs.obsidian.override {electron = pkgs.electron_43;}
         else pkgs.obsidian;
 in {
+    imports = [inputs.luciole.nixosModules.default];
     programs.firefox.enable = true;
     programs.foot = {
         enable = true;
@@ -29,6 +31,7 @@ in {
         };
     };
     programs.kdeconnect.enable = true;
+    programs.luciole.enable = true;
 
     environment.systemPackages = with pkgs; [
         adwaita-icon-theme
@@ -38,7 +41,6 @@ in {
         gnome-firmware
         meld
         mpv
-        nautilus
         obsidian
         webcord
         wl-clipboard-rs
@@ -48,12 +50,5 @@ in {
     services.udisks2 = {
         enable = true;
         mountOnMedia = true;
-    };
-    services.gnome.sushi.enable = true;
-    services.gnome.localsearch.enable = true;
-    services.gnome.tinysparql.enable = true;
-    programs.nautilus-open-any-terminal = {
-        enable = true;
-        terminal = "foot";
     };
 }

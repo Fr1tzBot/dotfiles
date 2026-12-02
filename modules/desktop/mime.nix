@@ -1,7 +1,7 @@
 {...}: {
     xdg.mime.defaultApplications = {
         #Folders
-        "inode/directory" = "org.gnome.Nautilus.desktop";
+        "inode/directory" = "dev.noctalia.luciole.desktop";
 
         # Nvim Files
         "text/plain" = "nvim.desktop";

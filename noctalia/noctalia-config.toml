@@ -83,11 +83,11 @@ widget_order = [ "lockscreen-login-box@eDP-1", "lockscreen-login-box@DP-1", "loc
     [lockscreen_widgets.widget."lockscreen-login-box@DP-2"]
     box_height = 196.0
     box_width = 810.0
-    cx = 840.00006103515625
-    cy = 873.05560302734375
+    cx = 960.00018310546875
+    cy = 898.00018310546875
     output = "DP-2"
-    placement_height = 1050.0
-    placement_width = 1680.0
+    placement_height = 1080.0
+    placement_width = 1920.0
     rotation = 0.0
     type = "login_box"
 
@@ -166,7 +166,7 @@ source = "wallpaper"
 wallpaper_scheme = "m3-tonal-spot"
 
     [theme.templates]
-    builtin_ids = [ "gtk3", "gtk4", "niri" ]
+    builtin_ids = [ "gtk3", "gtk4", "luciole", "niri" ]
 
 [wallpaper]
 directory = "/home/fritz/Pictures"

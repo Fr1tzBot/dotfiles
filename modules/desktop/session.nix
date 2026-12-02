@@ -1,4 +1,5 @@
 {
+    inputs,
     lib,
     pkgs,
     ...
@@ -43,4 +44,17 @@
             };
         }
     ];
+
+    xdg.portal = {
+        extraPortals = [inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default];
+        # Replaces niri's packaged niri-portals.conf as a whole, so its
+        # entries are repeated here; only FileChooser differs.
+        config.niri = {
+            default = ["gnome" "gtk"];
+            "org.freedesktop.impl.portal.Access" = ["gtk"];
+            "org.freedesktop.impl.portal.Notification" = ["gtk"];
+            "org.freedesktop.impl.portal.Secret" = ["gnome-keyring"];
+            "org.freedesktop.impl.portal.FileChooser" = ["luciole" "gtk"];
+        };
+    };
 }
