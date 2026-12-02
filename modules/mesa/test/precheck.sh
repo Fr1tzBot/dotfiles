@@ -2,14 +2,14 @@
 # Pre-switch checks for the Touch ID module: static checks of the built system, then a KVM boot of it.
 # Read-only for the host: builds into the Nix store, writes only to $WORK. Never touches /boot, /var/lib or modules.
 #
-#   test/precheck.sh [flake-dir] [host]        default: ~/Documents/dotfiles/nixos botzRus2
+#   test/precheck.sh [flake-dir] [host]        default: ~/Documents/dotfiles botzRus2
 #   NO_VM=1 test/precheck.sh ...               static checks only
 #
 # Exit status: 0 = every check passed, 1 = a check failed, 2 = a build failed.
 set -uo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
-flake_dir=$(cd "${1:-$HOME/Documents/dotfiles/nixos}" && pwd)
+flake_dir=$(cd "${1:-$HOME/Documents/dotfiles}" && pwd)
 host=${2:-botzRus2}
 flake="path:$flake_dir" # path: so files git doesn't track yet are included
 WORK=${WORK:-$(mktemp -d "${TMPDIR:-/tmp}/precheck.XXXXXX")}

@@ -64,7 +64,7 @@ vim.lsp.config('nil_ls', {
             formatting = {
                 command = {
                     'alejandra', '--quiet',
-                    '--experimental-config', vim.fn.expand('~/Documents/dotfiles/nixos/alejandra.toml'),
+                    '--experimental-config', vim.fn.expand('~/Documents/dotfiles/alejandra.toml'),
                     '-',
                 },
             },
