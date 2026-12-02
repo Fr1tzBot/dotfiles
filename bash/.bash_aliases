@@ -34,6 +34,7 @@ has md5sum && alias md5="md5sum"
 has xdg-open && alias open="xdg-open"
 
 #Text Editor Aliases
+# shellcheck disable=SC2139
 setEditor() {
     [ "$1" != "vim" ] && alias vim="$1";
     [ "$1" != "vi" ] && alias vi="$1";
@@ -54,6 +55,7 @@ fi
 unset setEditor
 
 # Text Viewer Aliases
+# shellcheck disable=SC2139
 setViewer() {
     alias bat="$1";
     alias batcat="$1";
