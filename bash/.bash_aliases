@@ -52,6 +52,8 @@ elif has nano ; then
     setEditor nano
 fi
 
+has vim && alias v="vim ."
+
 unset setEditor
 
 # Text Viewer Aliases
