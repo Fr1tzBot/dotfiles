@@ -54,7 +54,7 @@
                     ./hosts/huyang
                     ./modules/home
                     ./modules/dev.nix
-                    ./modules/desktop
+                    ./modules/base
                 ];
             };
             # Remote build LXC
