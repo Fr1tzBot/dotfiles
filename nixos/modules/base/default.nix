@@ -1,5 +1,6 @@
-{...}: {
+{inputs, ...}: {
     imports = [
+        inputs.sops-nix.nixosModules.sops
         ./boot.nix
         ./locale.nix
         ./maintenance.nix

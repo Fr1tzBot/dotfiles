@@ -1,12 +1,19 @@
 {
     inputs = {
+        nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+
         apple-silicon.url = "github:nix-community/nixos-apple-silicon";
+
         home-manager.url = "github:nix-community/home-manager";
         home-manager.inputs.nixpkgs.follows = "nixpkgs";
-        nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+
         nixpkgs-asahi.follows = "apple-silicon/nixpkgs";
+
         # Pinned for Obsidian: Electron 45.4.1 breaks it (#16)
         nixpkgs-electron-pin.url = "github:NixOS/nixpkgs/04906337b6d53e8bb0eaf0470ae9f070a4d4eb55";
+
+        sops-nix.url = "github:Mic92/sops-nix";
+        sops-nix.inputs.nixpkgs.follows = "nixpkgs";
     };
 
     outputs = inputs @ {
