@@ -29,7 +29,7 @@
                 specialArgs = {inherit inputs;};
                 modules = [
                     ./hosts/antilles
-                    ./modules/home.nix
+                    ./modules/home
                     ./modules/dev.nix
                     ./modules/desktop
                 ];
@@ -41,7 +41,7 @@
                 modules = [
                     apple-silicon.nixosModules.default
                     ./hosts/botzRus2
-                    ./modules/home.nix
+                    ./modules/home
                     ./modules/dev.nix
                     ./modules/desktop
                     ./modules/mesa
@@ -53,7 +53,7 @@
                 specialArgs = {inherit inputs;};
                 modules = [
                     ./hosts/huyang
-                    ./modules/home.nix
+                    ./modules/home
                     ./modules/dev.nix
                     ./modules/desktop
                 ];
@@ -65,7 +65,7 @@
                 modules = [
                     ./hosts/jesse
                     ./modules/base
-                    ./modules/home.nix
+                    ./modules/home
                 ];
             };
             # Cloud Replacement LXC
@@ -75,7 +75,7 @@
                 modules = [
                     ./hosts/kickback
                     ./modules/base
-                    ./modules/home.nix
+                    ./modules/home
                 ];
             };
         };

@@ -5,6 +5,6 @@
         useUserPackages = true;
         backupFileExtension = "hm-bak";
         overwriteBackup = true;
-        users.fritz = ../home/cli.nix;
+        users.fritz = ./cli.nix;
     };
  }

@@ -48,8 +48,8 @@ the `update` script updates package managers and other tools for various systems
     - `fritz` user
     - authorized ssh keys
 - #### home
-    - `home/cli.nix` on every host
-    - `home/desktop.nix` added by the desktop module
+    - `modules/home/cli.nix` on every host
+    - `modules/home/desktop.nix` added by the desktop module
     - all configs are read-only store links: edit the repo file, then `dfm nixdeploy`
 - #### cli
     - installs various command line tools I use
