@@ -63,12 +63,7 @@
                 specialArgs = {inherit inputs;};
                 modules = [
                     ./hosts/jesse
-                    ./modules/base/locale.nix
-                    ./modules/base/maintenance.nix
-                    ./modules/base/network.nix
-                    ./modules/base/nix.nix
-                    ./modules/base/security.nix
-                    ./modules/base/users.nix
+                    ./modules/base
                     ./modules/cli.nix
                     ./modules/home.nix
                 ];
@@ -79,12 +74,7 @@
                 specialArgs = {inherit inputs;};
                 modules = [
                     ./hosts/kickback
-                    ./modules/base/locale.nix
-                    ./modules/base/maintenance.nix
-                    ./modules/base/network.nix
-                    ./modules/base/nix.nix
-                    ./modules/base/security.nix
-                    ./modules/base/users.nix
+                    ./modules/base
                     ./modules/cli.nix
                     ./modules/home.nix
                 ];
