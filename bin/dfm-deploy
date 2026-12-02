@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 
-# On NixOS, home-manager links these configs (nixos/home/); copying them would
-# block its activation. Exit 0 so `update` keeps going.
+# Don't deploy configs on nixos since we use home-manager.
 if [ -e /etc/NIXOS ] ; then
     echo "Configs are managed by home-manager on NixOS. Use 'dfm nixdeploy' instead."
     exit 0
