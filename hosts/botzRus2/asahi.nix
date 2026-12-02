@@ -54,7 +54,7 @@
 in {
     environment.systemPackages = [pkgs.asahi-bless];
 
-    nix.distributedBuilds = true;
+    # nix.distributedBuilds = true;
     nix.settings.builders-use-substitutes = true;
     # nix.buildMachines = [
     #     {
@@ -71,11 +71,9 @@ in {
 
     hardware.asahi.enable = true;
     hardware.asahi.peripheralFirmwareDirectory = null;
-    boot.loader.efi.canTouchEfiVariables = false;
     boot.kernelParams = ["hid_apple.fnmode=2"];
     environment.sessionVariables.MOZ_GMP_PATH = "${widevineGmp}/gmp-widevinecdm/system-installed";
     programs.firefox = {
-        enable = true;
         preferencesStatus = "default"; # closest to Arch's defaults/preferences file; also stops locking the UI
         preferences = {
             "media.gmp-widevinecdm.version" = pkgver;

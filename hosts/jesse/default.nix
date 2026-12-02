@@ -13,6 +13,5 @@
     nix.settings = {
         trusted-users = ["fritz"];
         extra-platforms = ["aarch64-linux"];
-        sandbox = true;
     };
 }

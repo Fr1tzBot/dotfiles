@@ -23,7 +23,6 @@ in {
     services.chrony = {
         enable = bare_metal;
         servers = ["time.mtu.edu" "time.cloudflare.com" "0.nixos.pool.ntp.org"];
-        serverOption = "iburst";
     };
     services.openssh.enable = true;
     services.zerotierone.enable = true;
