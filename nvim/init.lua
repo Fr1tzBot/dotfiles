@@ -2,146 +2,147 @@ local gh = function(x) return 'https://github.com/' .. x end
 local cb = function(x) return 'https://codeberg.org/' .. x end
 
 --TODO: pin versions to releases where applicable
-if vim.pack then vim.pack.add({
-    gh("ellisonleao/gruvbox.nvim"), --Theme
-    gh("kdheepak/lazygit.nvim"), --Lazygit integration
-    gh("nvim-tree/nvim-web-devicons"), --LuaLine/nvim-tree dependency
-    gh('nvim-lualine/lualine.nvim'), --Line
-    gh("hrsh7th/cmp-nvim-lsp"), --nvim-cmp dependency
-    gh("hrsh7th/cmp-buffer"), --nvim-cmp dependency
-    gh("hrsh7th/cmp-path"), --nvim-cmp dependency
-    gh("L3MON4D3/LuaSnip"), --Snippet Engine (integrates with nvim-cmp)
-    gh("saadparwaiz1/cmp_luasnip"), --Abandoned, so git latest is okay. LuaSnip source for nvim-cmp
-    gh("hrsh7th/nvim-cmp"), --Autofill
-    {src=gh("neovim/nvim-lspconfig"), version=vim.version.range("*")}, --Default LSP configs
-    gh("folke/lazydev.nvim"), --Extensions for lua_ls lsp
-    cb("mfussenegger/nvim-jdtls"), --Extensions for jdtls (java) lsp
-    {src=gh("nvim-tree/nvim-tree.lua"), version=vim.version.range("*")}, --File Browser
-    gh("nvim-lua/plenary.nvim"), --obsidian.nvim dependency
-    {src=gh("obsidian-nvim/obsidian.nvim"), version=vim.version.range("*")}, --obsidian integration
-})
+if vim.pack then
+    vim.pack.add({
+        gh("ellisonleao/gruvbox.nvim"),                                      --Theme
+        gh("kdheepak/lazygit.nvim"),                                         --Lazygit integration
+        gh("nvim-tree/nvim-web-devicons"),                                   --LuaLine/nvim-tree dependency
+        gh('nvim-lualine/lualine.nvim'),                                     --Line
+        gh("hrsh7th/cmp-nvim-lsp"),                                          --nvim-cmp dependency
+        gh("hrsh7th/cmp-buffer"),                                            --nvim-cmp dependency
+        gh("hrsh7th/cmp-path"),                                              --nvim-cmp dependency
+        gh("L3MON4D3/LuaSnip"),                                              --Snippet Engine (integrates with nvim-cmp)
+        gh("saadparwaiz1/cmp_luasnip"),                                      --Abandoned, so git latest is okay. LuaSnip source for nvim-cmp
+        gh("hrsh7th/nvim-cmp"),                                              --Autofill
+        { src = gh("neovim/nvim-lspconfig"), version = vim.version.range("*") }, --Default LSP configs
+        gh("folke/lazydev.nvim"),                                            --Extensions for lua_ls lsp
+        cb("mfussenegger/nvim-jdtls"),                                       --Extensions for jdtls (java) lsp
+        { src = gh("nvim-tree/nvim-tree.lua"), version = vim.version.range("*") }, --File Browser
+        gh("nvim-lua/plenary.nvim"),                                         --obsidian.nvim dependency
+        { src = gh("obsidian-nvim/obsidian.nvim"), version = vim.version.range("*") }, --obsidian integration
+    })
 
 
--- remove packages that aren't specifically installed
-local unused = vim.iter(vim.pack.get())
- :filter(function(x) return not x.active end)
- :map(function(x) return x.spec.name end)
- :totable()
+    -- remove packages that aren't specifically installed
+    local unused = vim.iter(vim.pack.get())
+        :filter(function(x) return not x.active end)
+        :map(function(x) return x.spec.name end)
+        :totable()
 
-if #unused > 0 then
-    vim.pack.del(unused)
-end
-
-local langs = {
-    {prog="arduino-language-server", lsp="arduino_language_server"},
-    {prog="asm-lsp", lsp="asm_lsp"},
-    {prog="bash-language-server", lsp="bashls"},
-    {prog="clangd", lsp="clangd"},
-    {prog="jdtls", lsp="jdtls"},
-    {prog="lua-language-server", lsp="lua_ls"},
-    {prog="matlab-language-server", lsp="matlab_ls"},
-    {prog="nil", lsp="nil_ls"},
-    {prog="pylsp", lsp="pylsp"},
-    {prog="rust-analyzer", lsp="rust_analyzer"},
-    {prog="slang-server", lsp="slang_server"}, --verilog completion (verible has none)
-    {prog="verible-verilog-ls", lsp="verible"},
-}
-
--- verible formats via its LSP; flags are verible-verilog-format style options
-vim.lsp.config("verible", {
-    cmd = {"verible-verilog-ls", "--indentation_spaces=4"},
-})
-
---Use Alejandra for nix formatting
-vim.lsp.config('nil_ls', {
-    settings = {
-        ['nil'] = {
-            nix = {
-                flake = {
-                    autoArchive = true,
-                },
-            },
-            formatting = {
-                command = {
-                    'alejandra', '--quiet',
-                    '--experimental-config', vim.fn.expand('~/Documents/dotfiles/alejandra.toml'),
-                    '-',
-                },
-            },
-        },
-    },
-})
-
--- <leader>f / :Format -- format buffer with whichever attached LSP supports it
-vim.api.nvim_create_autocmd("LspAttach", {
-    callback = function(args)
-        local client = vim.lsp.get_client_by_id(args.data.client_id)
-        if client and client:supports_method("textDocument/formatting") then
-            vim.keymap.set("n", "<leader>f", function() vim.lsp.buf.format({bufnr = args.buf}) end,
-                {buffer = args.buf, desc = "LSP format buffer"})
-            vim.api.nvim_buf_create_user_command(args.buf, "Format",
-                function() vim.lsp.buf.format({bufnr = args.buf}) end, {desc = "LSP format buffer"})
-        end
-    end,
-})
-
-local missing = {}
-
-for i, lang in pairs(langs) do
-    if vim.fn.executable(lang.prog) == 1 then
-        vim.lsp.enable(lang.lsp)
-    else
-        table.insert(missing, lang.prog)
+    if #unused > 0 then
+        vim.pack.del(unused)
     end
-end
-vim.lsp.log.set_level(vim.log.levels.ERROR)
 
-if #missing > 0 then
-    print("LSP: Missing "..table.concat(missing, " "))
-end
-
-if vim.fn.executable("lua-language-server") == 1 then
-    require("lazydev").setup{}
-end
-
-local cmp = require("cmp")
-cmp.setup({
-    preselect = cmp.PreselectMode.None,
-    completion = {completeopt = 'menu,menuone,noinsert,noselect'},
-    mapping = {
-        --["<C-Space>"] = cmp.mapping.complete(),
-        ["<S-CR>"] = cmp.mapping.confirm({ select = false }),
-        ["<Tab>"] = cmp.mapping.select_next_item(),
-        ["<S-Tab>"] = cmp.mapping.select_prev_item(),
-    },
-    sources = cmp.config.sources({
-        { name = "nvim_lsp" },
-        { name = "buffer" },
-        { name = "path" },
-        { name = 'luasnip' },
-    }),
-    snippet = {
-        expand = function(args)
-            require('luasnip').lsp_expand(args.body)
-        end,
-    },
-})
-
-require('nvim-tree').setup{}
-
-require("lualine").setup {}
-
-if vim.fn.isdirectory("/home/fritz/Documents/brain") == 1 then
-    require("obsidian").setup {
-        legacy_commands = false,
-        workspaces = {
-            {name = "brain", path = "/home/fritz/Documents/brain"}
-        },
-        completion = {
-            min_chars = 1,
-        }
+    local langs = {
+        { prog = "arduino-language-server", lsp = "arduino_language_server" },
+        { prog = "asm-lsp",               lsp = "asm_lsp" },
+        { prog = "bash-language-server",  lsp = "bashls" },
+        { prog = "clangd",                lsp = "clangd" },
+        { prog = "jdtls",                 lsp = "jdtls" },
+        { prog = "lua-language-server",   lsp = "lua_ls" },
+        { prog = "matlab-language-server", lsp = "matlab_ls" },
+        { prog = "nil",                   lsp = "nil_ls" },
+        { prog = "pylsp",                 lsp = "pylsp" },
+        { prog = "rust-analyzer",         lsp = "rust_analyzer" },
+        { prog = "slang-server",          lsp = "slang_server" }, --verilog completion (verible has none)
+        { prog = "verible-verilog-ls",    lsp = "verible" },
     }
-end
+
+    -- verible formats via its LSP; flags are verible-verilog-format style options
+    vim.lsp.config("verible", {
+        cmd = { "verible-verilog-ls", "--indentation_spaces=4" },
+    })
+
+    --Use Alejandra for nix formatting
+    vim.lsp.config('nil_ls', {
+        settings = {
+            ['nil'] = {
+                nix = {
+                    flake = {
+                        autoArchive = true,
+                    },
+                },
+                formatting = {
+                    command = {
+                        'alejandra', '--quiet',
+                        '--experimental-config', vim.fn.expand('~/Documents/dotfiles/alejandra.toml'),
+                        '-',
+                    },
+                },
+            },
+        },
+    })
+
+    -- <leader>f / :Format -- format buffer with whichever attached LSP supports it
+    vim.api.nvim_create_autocmd("LspAttach", {
+        callback = function(args)
+            local client = vim.lsp.get_client_by_id(args.data.client_id)
+            if client and client:supports_method("textDocument/formatting") then
+                vim.keymap.set("n", "<leader>f", function() vim.lsp.buf.format({ bufnr = args.buf }) end,
+                    { buffer = args.buf, desc = "LSP format buffer" })
+                vim.api.nvim_buf_create_user_command(args.buf, "Format",
+                    function() vim.lsp.buf.format({ bufnr = args.buf }) end, { desc = "LSP format buffer" })
+            end
+        end,
+    })
+
+    local missing = {}
+
+    for i, lang in pairs(langs) do
+        if vim.fn.executable(lang.prog) == 1 then
+            vim.lsp.enable(lang.lsp)
+        else
+            table.insert(missing, lang.prog)
+        end
+    end
+    vim.lsp.log.set_level(vim.log.levels.ERROR)
+
+    if #missing > 0 then
+        print("LSP: Missing " .. table.concat(missing, " "))
+    end
+
+    if vim.fn.executable("lua-language-server") == 1 then
+        require("lazydev").setup {}
+    end
+
+    local cmp = require("cmp")
+    cmp.setup({
+        preselect = cmp.PreselectMode.None,
+        completion = { completeopt = 'menu,menuone,noinsert,noselect' },
+        mapping = {
+            --["<C-Space>"] = cmp.mapping.complete(),
+            ["<S-CR>"] = cmp.mapping.confirm({ select = false }),
+            ["<Tab>"] = cmp.mapping.select_next_item(),
+            ["<S-Tab>"] = cmp.mapping.select_prev_item(),
+        },
+        sources = cmp.config.sources({
+            { name = "nvim_lsp" },
+            { name = "buffer" },
+            { name = "path" },
+            { name = 'luasnip' },
+        }),
+        snippet = {
+            expand = function(args)
+                require('luasnip').lsp_expand(args.body)
+            end,
+        },
+    })
+
+    require('nvim-tree').setup {}
+
+    require("lualine").setup {}
+
+    if vim.fn.isdirectory("/home/fritz/Documents/brain") == 1 then
+        require("obsidian").setup {
+            legacy_commands = false,
+            workspaces = {
+                { name = "brain", path = "/home/fritz/Documents/brain" }
+            },
+            completion = {
+                min_chars = 1,
+            }
+        }
+    end
 end
 
 vim.opt.laststatus = 3
@@ -178,7 +179,8 @@ vim.cmd("autocmd BufEnter * set fo-=c fo-=r fo-=o")
 -- remove trailing whitespaces on save
 vim.cmd("autocmd BufWritePre * %s/\\s\\+$//e")
 -- return to last edit position when opening a file
-vim.cmd("autocmd BufReadPost * if line(\"'\\\"\") > 0 && line(\"'\\\"\") <= line(\"$\") | exe \"normal! g'\\\"\" | endif")
+vim.cmd(
+"autocmd BufReadPost * if line(\"'\\\"\") > 0 && line(\"'\\\"\") <= line(\"$\") | exe \"normal! g'\\\"\" | endif")
 
 --map q to quit in normal mode
 vim.api.nvim_set_keymap("n", "q", ":q<CR>", { noremap = true, silent = true })
@@ -187,7 +189,7 @@ vim.api.nvim_set_keymap("n", "Q", ":q!<CR>", { noremap = true, silent = true })
 --Wq typo alias
 -- vim.api.nvim_create_user_command('Wq', 'wq', {})
 
-vim.api.nvim_create_user_command("Lg", ":LazyGit", {nargs = 0, desc = "Open LazyGit"})
+vim.api.nvim_create_user_command("Lg", ":LazyGit", { nargs = 0, desc = "Open LazyGit" })
 
 vim.api.nvim_set_keymap("i", "<Tab>", "<C-T>", { noremap = true, silent = true })
 vim.api.nvim_set_keymap("i", "<S-Tab>", "<C-D>", { noremap = true, silent = true })
@@ -209,4 +211,3 @@ vim.cmd("set clipboard+=unnamedplus")
 if vim.fn.executable("sway") == 1 or vim.fn.executable("niri") == 1 then
     vim.cmd("highlight Normal guibg=NONE ctermbg=NONE")
 end
-

@@ -307,8 +307,8 @@ in {
             default = ["doas" "polkit-1"];
             example = ["doas" "polkit-1" "noctalia"];
             description = ''
-              PAM services that try Touch ID before the password. Add the lock screen's service once known.
-              Keep greetd/login off: a fingerprint login cannot unlock gnome-keyring.
+                PAM services that try Touch ID before the password. Add the lock screen's service once known.
+                Keep greetd/login off: a fingerprint login cannot unlock gnome-keyring.
             '';
         };
 
@@ -322,8 +322,8 @@ in {
             type = lib.types.bool;
             default = true;
             description = ''
-              The sensor is the power button; a firm press while authenticating is a key press. Make a short press
-              suspend (logind's default is power off) and a 5 s hold power off.
+                The sensor is the power button; a firm press while authenticating is a key press. Make a short press
+                suspend (logind's default is power off) and a 5 s hold power off.
             '';
         };
 
