@@ -129,20 +129,7 @@ cmp.setup({
 
 require('nvim-tree').setup{}
 
-require("lualine").setup {
-    options = {
-        theme = "gruvbox",
-        icons_enabled = true,
-    },
-    sections = {
-        lualine_a = {"mode"},
-        lualine_b = {"branch", "diff", "diagnostics"},
-        lualine_c = {"filename"},
-        lualine_x = {"encoding", "fileformat", "filetype"},
-        lualine_y = {"progress"},
-        lualine_z = {"location"}
-    }
-}
+require("lualine").setup {}
 
 if vim.fn.isdirectory("/home/fritz/Documents/brain") == 1 then
     require("obsidian").setup {
@@ -157,56 +144,33 @@ if vim.fn.isdirectory("/home/fritz/Documents/brain") == 1 then
 end
 end
 
--- disable default statusline
 vim.opt.laststatus = 3
 vim.opt.showtabline = 0
 
 
-vim.diagnostic.config {
-    virtual_text = true,
-    signs = true,
-    underline = true,
-    update_in_insert = false,
-}
+vim.diagnostic.config { virtual_text = true }
 
-vim.opt.termguicolors = true
-vim.opt.autoindent = true
 vim.opt.startofline = true
 vim.opt.confirm = true
 vim.opt.mouse = ""
 vim.opt.tabstop = 4
-vim.opt.softtabstop = 0
 vim.opt.shiftwidth = 4
 vim.opt.smartindent = true
 vim.opt.cindent = true
 vim.opt.expandtab = true
 vim.opt.number = true
 vim.opt.title = true
-vim.opt.showcmd = true
-vim.opt.cursorline = false
-vim.opt.wildmenu = true
+vim.opt.cursorline = true
 vim.opt.showmatch = true
-vim.opt.emoji = true
-vim.opt.showmode = true
-vim.opt.hls = true
 vim.opt.ic = true
-vim.opt.is = true
-vim.opt.cursorcolumn = false
 vim.opt.scrolljump = 5
--- vim.opt.lazyredraw = true
 vim.opt.redrawtime = 10000
 vim.opt.synmaxcol = 180
--- Old Regex Library shouldnt be force-enabled
--- vim.opt.re = 1
-vim.opt.hidden = true
-vim.opt.backup = false
 vim.opt.writebackup = false
-vim.opt.cmdheight = 1
 vim.opt.updatetime = 2000 --Higher for nohlsearch pack
 vim.opt.shortmess:append("c")
 vim.opt.signcolumn = "yes"
 vim.opt.whichwrap = "<,>,[,]"
-vim.opt.backspace = "indent,eol,start"
 vim.opt.conceallevel = 2
 
 -- disable auto commenting new lines
@@ -234,14 +198,12 @@ vim.keymap.set("n", "<C-j>", "<C-w>j", { noremap = true, silent = true })
 vim.keymap.set("n", "<C-k>", "<C-w>k", { noremap = true, silent = true })
 vim.keymap.set("n", "<C-l>", "<C-w>l", { noremap = true, silent = true })
 
-vim.opt.syntax = "on"
 if vim.pack then
     vim.cmd("packadd! termdebug")
     vim.cmd("packadd! nohlsearch")
     vim.cmd("colorscheme gruvbox")
 end
 vim.cmd("set clipboard+=unnamedplus")
-vim.opt.background = "dark"
 
 --make bg transparent if sway or niri is installed
 if vim.fn.executable("sway") == 1 or vim.fn.executable("niri") == 1 then
