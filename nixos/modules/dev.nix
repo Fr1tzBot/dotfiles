@@ -1,5 +1,6 @@
 {pkgs, ...}: {
     environment.systemPackages = with pkgs; [
+        alejandra
         asm-lsp
         bash-language-server
         clang-tools

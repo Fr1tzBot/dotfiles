@@ -52,6 +52,21 @@ vim.lsp.config("verible", {
     cmd = {"verible-verilog-ls", "--indentation_spaces=4"},
 })
 
+--Use Alejandra for nix formatting
+vim.lsp.config('nil_ls', {
+    settings = {
+        ['nil'] = {
+            formatting = {
+                command = {
+                    'alejandra', '--quiet',
+                    '--experimental-config', vim.fn.expand('~/Documents/dotfiles/nixos/alejandra.toml'),
+                    '-',
+                },
+            },
+        },
+    },
+})
+
 -- <leader>f / :Format -- format buffer with whichever attached LSP supports it
 vim.api.nvim_create_autocmd("LspAttach", {
     callback = function(args)
