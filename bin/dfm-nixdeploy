@@ -35,7 +35,7 @@ error() {
 
 TRIMMED_HOME=$(realpath -s "$HOME")
 DOTFILES="$TRIMMED_HOME/Documents/dotfiles"
-FLAKE_PATH="$DOTFILES/nixos"
+FLAKE_PATH="$DOTFILES"
 ROOT_STRING=""
 
 ! has nix && printf "nix not detected." && exit 1
