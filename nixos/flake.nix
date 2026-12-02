@@ -29,7 +29,6 @@
                 specialArgs = {inherit inputs;};
                 modules = [
                     ./hosts/antilles
-                    ./modules/cli.nix
                     ./modules/home.nix
                     ./modules/dev.nix
                     ./modules/desktop
@@ -42,7 +41,6 @@
                 modules = [
                     apple-silicon.nixosModules.default
                     ./hosts/botzRus2
-                    ./modules/cli.nix
                     ./modules/home.nix
                     ./modules/dev.nix
                     ./modules/desktop
@@ -55,7 +53,6 @@
                 specialArgs = {inherit inputs;};
                 modules = [
                     ./hosts/huyang
-                    ./modules/cli.nix
                     ./modules/home.nix
                     ./modules/dev.nix
                     ./modules/desktop
@@ -68,7 +65,6 @@
                 modules = [
                     ./hosts/jesse
                     ./modules/base
-                    ./modules/cli.nix
                     ./modules/home.nix
                 ];
             };
@@ -79,7 +75,6 @@
                 modules = [
                     ./hosts/kickback
                     ./modules/base
-                    ./modules/cli.nix
                     ./modules/home.nix
                 ];
             };
