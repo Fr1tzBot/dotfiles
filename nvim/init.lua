@@ -56,6 +56,11 @@ vim.lsp.config("verible", {
 vim.lsp.config('nil_ls', {
     settings = {
         ['nil'] = {
+            nix = {
+                flake = {
+                    autoArchive = true,
+                },
+            },
             formatting = {
                 command = {
                     'alejandra', '--quiet',
