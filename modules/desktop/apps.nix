@@ -1,40 +1,22 @@
 {
     lib,
     pkgs,
-    inputs,
     ...
 }: let
-    # TEMPORARY: Obsidian Electron pin (#16)
+    # TEMPORARY: Obsidian Electron fix for older nixpkgs (#16, #30)
     #
-    # Electron 45.4.1 breaks Obsidian 1.15.1: its webRequest.onBeforeRequest handler
-    # reads details.frame.origin, but frame is undefined there, so the handler throws,
-    # requests hang, and the vault gets stuck indexing. Obsidian runs on Electron 45.3.2
-    # from a pinned nixpkgs until this is fixed upstream.
-    #
-    # A rebuild warning appears once nixpkgs ships an Electron newer than 45.4.1.
-    # To check whether the pin is still needed:
-    #   1. Test Obsidian on the current Electron without rebuilding:
-    #        cd nixos && NIXPKGS_ALLOW_UNFREE=1 nix run --impure --inputs-from . nixpkgs#obsidian
-    #      Broken: "Uncaught Exception TypeError: Cannot read properties of undefined
-    #      (reading 'origin')" in the terminal, and the vault never finishes indexing.
-    #   2. If it works, remove the pin:
-    #        - here: pinnedElectron, brokenElectron, the warning, and the override
-    #          (back to plain `obsidian` in systemPackages); drop `lib`/`inputs`
-    #          from the args if they're unused
-    #        - flake.nix: the nixpkgs-electron-pin input (and the specialArgs lines
-    #          if nothing else uses `inputs`)
-    #        - run `nix flake lock` to drop it from flake.lock, then rebuild
-    #   3. If it's still broken, raise brokenElectron to the new version so the
-    #      warning goes quiet until the next Electron release.
-    pinnedElectron = inputs.nixpkgs-electron-pin.legacyPackages.${pkgs.stdenv.hostPlatform.system}.electron;
-    brokenElectron = "45.4.1";
+    # Electron 45.4.1 breaks Obsidian 1.15.1 (details.frame is undefined in its
+    # webRequest handler, so the vault hangs indexing). Newer nixpkgs fixes this
+    # by hard-wiring obsidian to electron_43 and dropping its `electron` argument,
+    # which is why overriding it unconditionally breaks evaluation on antilles.
+    # botzRus2 uses apple-silicon's older nixpkgs, which still takes `electron`,
+    # so pass electron_43 only where that argument exists. Delete this once
+    # nixpkgs-asahi's obsidian no longer has an `electron` argument.
+    obsidian =
+        if (lib.functionArgs pkgs.obsidian.override) ? electron
+        then pkgs.obsidian.override {electron = pkgs.electron_43;}
+        else pkgs.obsidian;
 in {
-    warnings = lib.optional (lib.versionOlder brokenElectron pkgs.electron.version) ''
-        Obsidian is still pinned to Electron ${pinnedElectron.version} (#16), but nixpkgs now
-        has Electron ${pkgs.electron.version}. Test it without the pin (see the comment in
-        modules/desktop/apps.nix), then remove the pin or raise brokenElectron.
-    '';
-
     programs.firefox.enable = true;
     programs.foot = {
         enable = true;
@@ -57,7 +39,7 @@ in {
         meld
         mpv
         nautilus
-        (obsidian.override {electron = pinnedElectron;})
+        obsidian
         webcord
         wl-clipboard-rs
     ];
