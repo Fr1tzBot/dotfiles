@@ -1,4 +1,4 @@
-{...}: {
+{pkgs, ...}: {
     security.doas.enable = true;
     security.doas.extraRules = [
         {
@@ -10,4 +10,10 @@
     security.polkit.enable = true;
 
     security.sudo.enable = false;
+
+    environment.systemPackages = with pkgs; [
+        age
+        sops
+        ssh-to-age
+    ];
 }
