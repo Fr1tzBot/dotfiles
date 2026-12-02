@@ -4,7 +4,6 @@ let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
 let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
 
 " indent based on filetype
-"filetype plugin indent on
 filetype indent on
 
 " COLORSCHEME
@@ -85,9 +84,11 @@ set stl+= " end
 
 " STATUSLINE END
 
+
+" COMMANDS
+
 " general
 au BufEnter * set fo-=c fo-=r fo-=o " stop annoying auto commenting on new lines
-"au FileType help wincmd L " open help in vertical split
 au BufWritePre * :%s/\s\+$//e " remove trailing whitespaces before saving
 " return to last edit position when opening files
 autocmd BufReadPost *
