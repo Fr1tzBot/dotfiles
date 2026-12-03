@@ -18,13 +18,17 @@ if vim.pack then
         gh("folke/lazydev.nvim"),                    --Extensions for lua_ls lsp
         cb("mfussenegger/nvim-jdtls"),               --Extensions for jdtls (java) lsp
         gh("nvim-tree/nvim-tree.lua"),               --File Browser
-        gh("nvim-lua/plenary.nvim"),                 --obsidian.nvim dependency
+        gh("nvim-lua/plenary.nvim"),                 --telescope.nvim dependency
         {
             src = gh("obsidian-nvim/obsidian.nvim"), --obsidian integration
             version = vim.version.range("*")
         },
         gh("lewis6991/gitsigns.nvim"),         --git diff indication
         gh("nvim-treesitter/nvim-treesitter"), --improved syntax highlighting
+        {
+            src = gh("nvim-telescope/telescope.nvim"),--Project-wide file search
+            version = vim.version.range("*")
+        },
     })
 
 
