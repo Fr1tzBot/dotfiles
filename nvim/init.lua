@@ -1,26 +1,26 @@
 local gh = function(x) return 'https://github.com/' .. x end
 local cb = function(x) return 'https://codeberg.org/' .. x end
 
---TODO: pin versions to releases where applicable
 if vim.pack then
     vim.pack.add({
-        gh("ellisonleao/gruvbox.nvim"),                                      --Theme
-        gh("kdheepak/lazygit.nvim"),                                         --Lazygit integration
-        gh("nvim-tree/nvim-web-devicons"),                                   --LuaLine/nvim-tree dependency
-        gh('nvim-lualine/lualine.nvim'),                                     --Line
-        gh("hrsh7th/cmp-nvim-lsp"),                                          --nvim-cmp dependency
-        gh("hrsh7th/cmp-buffer"),                                            --nvim-cmp dependency
-        gh("hrsh7th/cmp-path"),                                              --nvim-cmp dependency
-        gh("L3MON4D3/LuaSnip"),                                              --Snippet Engine (integrates with nvim-cmp)
-        gh("saadparwaiz1/cmp_luasnip"),                                      --Abandoned, so git latest is okay. LuaSnip source for nvim-cmp
-        gh("hrsh7th/nvim-cmp"),                                              --Autofill
-        { src = gh("neovim/nvim-lspconfig"), version = vim.version.range("*") }, --Default LSP configs
-        gh("folke/lazydev.nvim"),                                            --Extensions for lua_ls lsp
-        cb("mfussenegger/nvim-jdtls"),                                       --Extensions for jdtls (java) lsp
-        { src = gh("nvim-tree/nvim-tree.lua"), version = vim.version.range("*") }, --File Browser
-        gh("nvim-lua/plenary.nvim"),                                         --obsidian.nvim dependency
-        { src = gh("obsidian-nvim/obsidian.nvim"), version = vim.version.range("*") }, --obsidian integration
-        gh("lewis6991/gitsigns.nvim"),
+        gh("ellisonleao/gruvbox.nvim"),            --Theme
+        gh("kdheepak/lazygit.nvim"),               --Lazygit integration
+        gh("nvim-tree/nvim-web-devicons"),         --LuaLine/nvim-tree dependency
+        gh('nvim-lualine/lualine.nvim'),           --Line
+        gh("hrsh7th/cmp-nvim-lsp"),                --nvim-cmp dependency
+        gh("hrsh7th/cmp-buffer"),                  --nvim-cmp dependency
+        gh("hrsh7th/cmp-path"),                    --nvim-cmp dependency
+        gh("L3MON4D3/LuaSnip"),                    --Snippet Engine (integrates with nvim-cmp)
+        gh("saadparwaiz1/cmp_luasnip"),            --Abandoned, so git latest is okay. LuaSnip source for nvim-cmp
+        gh("hrsh7th/nvim-cmp"),                    --Autofill
+        gh("neovim/nvim-lspconfig"),                --Default LSP configs
+        gh("folke/lazydev.nvim"),                  --Extensions for lua_ls lsp
+        cb("mfussenegger/nvim-jdtls"),             --Extensions for jdtls (java) lsp
+        gh("nvim-tree/nvim-tree.lua"),             --File Browser
+        gh("nvim-lua/plenary.nvim"),               --obsidian.nvim dependency
+        { src = gh("obsidian-nvim/obsidian.nvim"), --obsidian integration
+          version = vim.version.range("*") },
+        gh("lewis6991/gitsigns.nvim"),             --git diff indication
     })
 
 
