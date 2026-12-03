@@ -23,10 +23,10 @@ if vim.pack then
             src = gh("obsidian-nvim/obsidian.nvim"), --obsidian integration
             version = vim.version.range("*")
         },
-        gh("lewis6991/gitsigns.nvim"),         --git diff indication
-        gh("nvim-treesitter/nvim-treesitter"), --improved syntax highlighting
+        gh("lewis6991/gitsigns.nvim"),                 --git diff indication
+        gh("nvim-treesitter/nvim-treesitter"),         --improved syntax highlighting
         {
-            src = gh("nvim-telescope/telescope.nvim"),--Project-wide file search
+            src = gh("nvim-telescope/telescope.nvim"), --Project-wide file search
             version = vim.version.range("*")
         },
     })
@@ -56,6 +56,14 @@ if vim.pack then
         { prog = "slang-server",            lsp = "slang_server" }, --verilog completion (verible has none)
         { prog = "verible-verilog-ls",      lsp = "verible" },
     }
+
+    --ensure lsps know cmp capabilities
+    vim.lsp.config(
+        "*",
+        {
+            capabilities = require("cmp_nvim_lsp").default_capabilities()
+        }
+    )
 
     -- verible formats via its LSP; flags are verible-verilog-format style options
     vim.lsp.config("verible", {
@@ -105,6 +113,7 @@ if vim.pack then
         end
     end
     vim.lsp.log.set_level(vim.log.levels.ERROR)
+    vim.lsp.inlay_hint.enable(true)
 
     if #missing > 0 then
         print("LSP: Missing " .. table.concat(missing, " "))
