@@ -2,8 +2,9 @@
 # botzRus2 only (enabled in hosts/botzRus2): the kernel, m1n1 and calibration path are specific to this machine.
 # Knowledge base: mesa-vault, "Native NixOS Touch ID" and "Linux Touch ID recipe".
 #
-# The kernel and m1n1 are pinned in `pins` below, so updating nixpkgs or nixos-apple-silicon never changes them. Bump
-# one deliberately by editing its entry (and its hash), then rebuild and check Touch ID. bindgen, libfprint, fprintd and
+# The kernel and m1n1 sources are the linux-aurora and m1n1-aurora flake inputs, pinned by commit in flake.nix, so
+# no update moves them. Bump one deliberately by editing its commit there (and `kernelVersion` below for a new kernel
+# release, or m1n1's `cargoHash` if its Cargo.lock changed), then rebuild and check Touch ID. bindgen, libfprint, fprintd and
 # aurora-sep-ready come from the nixos-aurora flake input (`aurora` below); `nix flake update` moves them, so bump it
 # deliberately too: `nix flake update nixos-aurora`. Its own kernel and bootloader (aura) are not used: they are a
 # different tree (aurora-silicon/linux) without key_store_v5 or provision_keybag=0, so this Mac's variant-5 keybag
@@ -36,28 +37,9 @@
     cfg = config.mesa.auroraTouchId;
     aurora = inputs.nixos-aurora.packages.${pkgs.stdenv.hostPlatform.system};
 
-    pins = {
-        # integration/aurora-7.3, 2026-11-20
-        kernel = {
-            owner = "omacom";
-            repo = "linux-aurora";
-            rev = "ce3c5d3c95d223830edc7f722cccc726ec0f20d9";
-            hash = "sha256-M0RMZnYPRnkNzQcNRN99Iw30E220e7yxbzy80KT5ip4=";
-            version = "7.3.0";
-        };
-        # integration/aurora, 2026-11-10
-        m1n1 = {
-            owner = "omacom";
-            repo = "m1n1";
-            rev = "ba130ffbeeadaa35215ed88b07ebcee3199d0be7";
-            hash = "sha256-MDqdtFFP4Mo+aYYT51K2OcsAd93+6V1CIwciqfhHQXw=";
-            cargoHash = "sha256-Rw9xhDAZx1YIiS62fKmSoq8FDZ1JJNhA7p/Wx35R7RQ=";
-            version = "2.0.0-aurora-ba130ff";
-        };
-    };
-
-    fromGitHub = p: pkgs.fetchFromGitHub {inherit (p) owner repo rev hash;};
-    auroraSrc = fromGitHub pins.kernel;
+    auroraSrc = inputs.linux-aurora;
+    kernelVersion = "7.3.0"; # the tree's Makefile VERSION.PATCHLEVEL.SUBLEVEL
+    m1n1Src = inputs.m1n1-aurora;
 
     # libfprint 1.94.100 with the apple-sep driver and fprintd 1.94.5 with Aurora's patches; same UAPI header as the
     # pinned kernel. libfprint's suite (run as nixpkgs' install check) aborts in the sandbox on an unrelated driver,
@@ -117,8 +99,8 @@
                     // {
                         pname = "linux-aurora";
                         src = auroraSrc;
-                        inherit (pins.kernel) version;
-                        modDirVersion = pins.kernel.version;
+                        version = kernelVersion;
+                        modDirVersion = kernelVersion;
                         defconfig = "defconfig asahi.config";
                         # used for the config generation and the build alike
                         extraMakeFlags = (args.extraMakeFlags or []) ++ ["BINDGEN=${auroraBindgen}/bin/bindgen"];
@@ -126,18 +108,18 @@
         };
 
     m1n1Aurora = config.hardware.asahi.pkgs.m1n1.overrideAttrs (finalAttrs: old: {
-        inherit (pins.m1n1) version;
-        src = fromGitHub pins.m1n1;
+        version = "2.0.0-aurora-${m1n1Src.shortRev}";
+        src = m1n1Src;
         cargoDeps = old.passthru.rustPlatform.fetchCargoVendor {
             inherit (finalAttrs) pname version;
             src = "${finalAttrs.src}/rust";
             sourceRoot = "rust";
-            hash = pins.m1n1.cargoHash;
+            hash = "sha256-Rw9xhDAZx1YIiS62fKmSoq8FDZ1JJNhA7p/Wx35R7RQ=";
         };
         # The fork's Python suite tests Aurora's harness tooling: it needs git and clang, and compiles host C programs
         # that nixpkgs' hardening flags turn into -Werror failures. None of it tests the firmware that boots.
         doCheck = false;
-        meta = old.meta // {changelog = "https://github.com/${pins.m1n1.owner}/${pins.m1n1.repo}/commits/${pins.m1n1.rev}";};
+        meta = old.meta // {changelog = "https://github.com/omacom/m1n1/commits/${m1n1Src.rev}";};
     });
 
     # Aurora's readiness check (aurora-sep-ready, GPL-2.0-only, wrapped with its PATH): the first open of
