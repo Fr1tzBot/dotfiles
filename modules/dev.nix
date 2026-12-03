@@ -5,7 +5,9 @@
         bash-language-server
         clang-tools
         claude-code
+        fd
         gcc
+        gnumake
         jdt-language-server
         lua-language-server
         matlab-language-server
