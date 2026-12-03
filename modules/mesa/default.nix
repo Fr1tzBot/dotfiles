@@ -2,8 +2,12 @@
 # botzRus2 only (enabled in hosts/botzRus2): the kernel, m1n1 and calibration path are specific to this machine.
 # Knowledge base: mesa-vault, "Native NixOS Touch ID" and "Linux Touch ID recipe".
 #
-# Every patched or forked component is pinned in `pins` below, so updating nixpkgs or nixos-apple-silicon never changes
-# it. Bump one deliberately by editing its entry (and its hash), then rebuild and check Touch ID.
+# The kernel and m1n1 are pinned in `pins` below, so updating nixpkgs or nixos-apple-silicon never changes them. Bump
+# one deliberately by editing its entry (and its hash), then rebuild and check Touch ID. bindgen, libfprint, fprintd and
+# aurora-sep-ready come from the nixos-aurora flake input (`aurora` below); `nix flake update` moves them, so bump it
+# deliberately too: `nix flake update nixos-aurora`. Its own kernel and bootloader (aura) are not used: they are a
+# different tree (aurora-silicon/linux) without key_store_v5 or provision_keybag=0, so this Mac's variant-5 keybag
+# would not load and the driver would be free to provision a new one.
 #
 # Pieces:
 #  1. Kernel: omacom/linux-aurora integration/aurora-7.3 with two patches: 0001-apple-sep-t8103-key-store-v5.patch
@@ -14,9 +18,9 @@
 #     master catacomb save/load fails 0x6 (mesa-vault "Why does the master SAVE_CATACOMB fail in Linux").
 #  3. apple_sep is loaded by apple-sep.service, once: after the iBootSystemContainer partition exists and only when the
 #     seeded keybag and calibration are in /var/lib. provision_keybag=0 always: a second keybag is never created.
-#  4. Aurora's userspace (aurora-sep-userspace): libfprint + apple-sep driver, fprintd, with Aurora's desktop
-#     integration from tools/aurora-sep/: Touch ID warmed up at boot before fprintd starts, fprintd resident, fprintd
-#     stopped before sleep, short power-button press suspends (the sensor IS the button).
+#  4. Aurora's userspace from nixos-aurora: libfprint + apple-sep driver, fprintd, with Aurora's desktop integration:
+#     Touch ID warmed up at boot before fprintd starts, fprintd resident, fprintd stopped before sleep, short
+#     power-button press suspends (the sensor IS the button).
 #  5. PAM: fingerprint only where it is asked for (cfg.pamServices); never at greetd/login (the fingerprint can't
 #     unlock gnome-keyring) or sshd.
 #
@@ -26,9 +30,11 @@
     config,
     lib,
     pkgs,
+    inputs,
     ...
 }: let
     cfg = config.mesa.auroraTouchId;
+    aurora = inputs.nixos-aurora.packages.${pkgs.stdenv.hostPlatform.system};
 
     pins = {
         # integration/aurora-7.3, 2026-11-20
@@ -48,113 +54,22 @@
             cargoHash = "sha256-Rw9xhDAZx1YIiS62fKmSoq8FDZ1JJNhA7p/Wx35R7RQ=";
             version = "2.0.0-aurora-ba130ff";
         };
-        # the bindgen release Aurora's tools/aurora-bindgen patches are written against (its sources.json)
-        bindgen = {
-            version = "0.73.2";
-            hash = "sha256-b+0LM4AbngOsOPp0YjLww3EINHJFSbISLbUa2H/HiaA=";
-            cargoHash = "sha256-eiIw/FcTb+s1Syf7hLnlLyeU1+TEZa8Mz4c1NC1dEN0=";
-        };
-        # aurora-silicon/aurora-sep-userspace: libfprint/ and fprintd/ patches, 2026-11-20
-        userspace = {
-            owner = "aurora-silicon";
-            repo = "aurora-sep-userspace";
-            rev = "c889b449c2b79b4722b30f34f0fa90d5118b2900";
-            hash = "sha256-1BjpVp4lELS5cc9+2o5P9hOeMw6pkvwiHxWoWNbghCI=";
-        };
-        # the versions the userspace patches are written against
-        libfprint = {
-            version = "1.94.100";
-            hash = "sha256-JwD8U6CjVH+huvVFIxRWRrsWbLOEeqOd1lCMdWgPtrA=";
-        };
-        fprintd = {
-            version = "1.94.5";
-            hash = "sha256-aGIz50S0zfE3rV6QJp8iQz3uUVn8WAL68KU70j8GyOU=";
-        };
     };
 
     fromGitHub = p: pkgs.fetchFromGitHub {inherit (p) owner repo rev hash;};
     auroraSrc = fromGitHub pins.kernel;
-    userspace = fromGitHub pins.userspace;
 
-    # Apply every numbered patch of a userspace directory in order; a bump picks up new ones without a list here.
-    applyNumbered = dir: ''
-        for p in ${userspace}/${dir}/0*.patch; do
-            echo "applying $p"
-            patch -p1 --no-backup-if-mismatch < "$p"
-        done
-    '';
-
-    libfprintAurora = pkgs.libfprint.overrideAttrs (old: {
-        inherit (pins.libfprint) version;
-        src = pkgs.fetchFromGitLab {
-            domain = "gitlab.freedesktop.org";
-            owner = "libfprint";
-            repo = "libfprint";
-            rev = "v${pins.libfprint.version}";
-            inherit (pins.libfprint) hash;
-        };
-        # the driver itself first, then 0002.. on top of it
-        patches = (old.patches or []) ++ ["${userspace}/libfprint/libfprint-${pins.libfprint.version}-apple-sep.patch"];
-        # the kernel UAPI header isn't in distribution headers; same as their Fedora spec
-        postPatch =
-            (old.postPatch or "")
-            + applyNumbered "libfprint"
-            + ''
-                install -Dm0644 ${userspace}/libfprint/apple-sep.h aurora-uapi/linux/apple-sep.h
-            '';
-        preConfigure =
-            (old.preConfigure or "")
-            + ''
-                export NIX_CFLAGS_COMPILE="$NIX_CFLAGS_COMPILE -I$PWD/aurora-uapi"
-            '';
-        doCheck = false;
-    });
-    fprintdAurora = (pkgs.fprintd.override {libfprint = libfprintAurora;}).overrideAttrs (old: {
-        inherit (pins.fprintd) version;
-        src = pkgs.fetchFromGitLab {
-            domain = "gitlab.freedesktop.org";
-            owner = "libfprint";
-            repo = "fprintd";
-            tag = "v${pins.fprintd.version}";
-            inherit (pins.fprintd) hash;
-        };
-        postPatch = (old.postPatch or "") + applyNumbered "fprintd";
-        doCheck = false;
-    });
-
-    # Aurora's 7.3 tree needs bindgen 0.73.2 with its two layout fixes (tools/aurora-bindgen, see
-    # Documentation/rust/bindgen-layout-checks.rst there): stock bindgen drops the alignment of aligned empty C
-    # structs, which shifts Rust field offsets; the kernel's layout assertions then stop the build (E0080). The patches
-    # come from the pinned kernel tree, so they move with it. Built like nixpkgs' rust-bindgen-unwrapped (libclang
-    # linked, not loaded at run time), from the upstream workspace that the patches apply to.
-    bindgenSrc = pkgs.fetchFromGitHub {
-        owner = "rust-lang";
-        repo = "rust-bindgen";
-        tag = "v${pins.bindgen.version}";
-        inherit (pins.bindgen) hash;
+    # libfprint 1.94.100 with the apple-sep driver and fprintd 1.94.5 with Aurora's patches; same UAPI header as the
+    # pinned kernel. libfprint's suite (run as nixpkgs' install check) aborts in the sandbox on an unrelated driver,
+    # egis_etu905, so it is off, as it was before.
+    fprintdAurora = aurora.fprintd.override {
+        libfprint = aurora.libfprint.overrideAttrs {doInstallCheck = false;};
     };
-    auroraBindgen = pkgs.rust-bindgen-unwrapped.overrideAttrs (old: {
-        pname = "rust-bindgen-aurora";
-        inherit (pins.bindgen) version;
-        src = bindgenSrc;
-        cargoDeps = pkgs.rustPlatform.fetchCargoVendor {
-            pname = "rust-bindgen-aurora";
-            inherit (pins.bindgen) version;
-            src = bindgenSrc;
-            hash = pins.bindgen.cargoHash;
-        };
-        cargoBuildFlags = ["-p" "bindgen-cli"];
-        postPatch =
-            (old.postPatch or "")
-            + ''
-                for p in ${auroraSrc}/tools/aurora-bindgen/patches/*.patch; do
-                    echo "applying $p"
-                    patch -p1 --no-backup-if-mismatch < "$p"
-                done
-            '';
-        # upstream's own suite; the kernel's mandatory layout assertions are what check this generator
-        doCheck = false;
-    });
+
+    # Aurora's 7.3 tree needs bindgen 0.73.2 with its two layout fixes (stock bindgen drops the alignment of aligned
+    # empty C structs, which shifts Rust field offsets; the kernel's layout assertions then stop the build, E0080).
+    # nixos-aurora's build carries the same two patches as the pinned tree's tools/aurora-bindgen/patches.
+    auroraBindgen = aurora.bindgen;
 
     # nixos-apple-silicon's linux-asahi recipe (NixOS's common kernel config + their Asahi options) on Aurora's source,
     # with Aurora's own Apple-hardware fragment (arch/arm64/configs/asahi.config) merged over defconfig as the base.
@@ -225,13 +140,10 @@
         meta = old.meta // {changelog = "https://github.com/${pins.m1n1.owner}/${pins.m1n1.repo}/commits/${pins.m1n1.rev}";};
     });
 
-    # Aurora's readiness check (tools/aurora-sep/aurora-sep-ready, GPL-2.0-only), unchanged: the first open of
+    # Aurora's readiness check (aurora-sep-ready, GPL-2.0-only, wrapped with its PATH): the first open of
     # /dev/sep-bio restores the enrolled fingerprints; it then waits for the driver's diag attributes to say the
     # sensor attached and the restore ran, and fails with the reason otherwise.
-    auroraSepReady = pkgs.runCommand "aurora-sep-ready" {} ''
-        install -Dm755 ${auroraSrc}/tools/aurora-sep/aurora-sep-ready $out/bin/aurora-sep-ready
-        substituteInPlace $out/bin/aurora-sep-ready --replace-fail '#!/bin/sh' '#!${pkgs.runtimeShell}'
-    '';
+    auroraSepReady = "${aurora.sep}/libexec/aurora-sep-ready";
 
     # Private state the driver keeps in /var/lib (names from mesa-vault linux19 and Aurora's HOST-STATE.md).
     keybag = "/var/lib/aurora-sep-keybag.bin";
@@ -367,8 +279,7 @@ in {
                 # parameters, make one). Restore it from /var/lib/touchid-backup, then start this unit.
                 ConditionPathExists = [keybag calibration iboot];
             };
-            # aurora-sep-ready opens /dev/sep-bio through `sh -c` (a NixOS unit's PATH has no sh by default)
-            path = [pkgs.kmod pkgs.coreutils pkgs.bash];
+            path = [pkgs.kmod pkgs.coreutils];
             serviceConfig = {
                 Type = "oneshot";
                 RemainAfterExit = true;
@@ -383,7 +294,7 @@ in {
                     echo "apple-sep: /dev/sep-bio after $((i / 10)) s"
                 '';
                 # Activate Touch ID and restore its fingerprints before fprintd starts.
-                ExecStartPost = "${auroraSepReady}/bin/aurora-sep-ready";
+                ExecStartPost = auroraSepReady;
                 TimeoutStartSec = 150;
             };
         };

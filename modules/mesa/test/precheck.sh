@@ -102,7 +102,7 @@ check "apple-sep.service exists" test -f "$unit"
 check "apple-sep.service runs aurora-sep-ready" grep -q 'ExecStartPost=.*aurora-sep-ready' "$unit"
 check "apple-sep.service is gated on the keybag" grep -q 'ConditionPathExists=/var/lib/aurora-sep-keybag.bin' "$unit"
 ready=$(grep -o '/nix/store/[^ ]*aurora-sep-ready' "$unit" | head -n1)
-check "aurora-sep-ready has a store shebang" grep -q '^#!/nix/store/' "$ready"
+check "aurora-sep-ready has a store shebang" grep -q '^#! */nix/store/' "$ready"
 check "fprintd ordered after apple-sep" grep -Rq "After=.*apple-sep.service" "$toplevel/etc/systemd/system/fprintd.service" "$toplevel/etc/systemd/system/fprintd.service.d"
 check "calibration link in tmpfiles" grep -Rq 'mesacal-j313.bin' "$toplevel/etc/tmpfiles.d/"
 fp=$(grep -o '/nix/store/[^ ]*/libexec/fprintd' "$toplevel/etc/systemd/system/fprintd.service" | head -n1)
