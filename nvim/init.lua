@@ -20,6 +20,7 @@ if vim.pack then
         { src = gh("nvim-tree/nvim-tree.lua"), version = vim.version.range("*") }, --File Browser
         gh("nvim-lua/plenary.nvim"),                                         --obsidian.nvim dependency
         { src = gh("obsidian-nvim/obsidian.nvim"), version = vim.version.range("*") }, --obsidian integration
+        gh("lewis6991/gitsigns.nvim"),
     })
 
 
@@ -131,6 +132,8 @@ if vim.pack then
     require('nvim-tree').setup {}
 
     require("lualine").setup {}
+
+    require("gitsigns").setup()
 
     if vim.fn.isdirectory("/home/fritz/Documents/brain") == 1 then
         require("obsidian").setup {
