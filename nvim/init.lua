@@ -134,11 +134,12 @@ if vim.pack then
             ["<S-Tab>"] = cmp.mapping.select_prev_item(),
         },
         sources = cmp.config.sources({
-            { name = "buffer" },
+            --Order here is priority, don't sort
             { name = "nvim_lsp" },
-            { name = "path" },
             { name = 'luasnip' },
-            { name = 'nvim_lsp_signature_help' }
+            { name = 'nvim_lsp_signature_help' },
+            { name = "path" },
+            { name = "buffer" },
         }),
         snippet = {
             expand = function(args)
@@ -164,6 +165,13 @@ if vim.pack then
     }
     if vim.fn.executable("tree-sitter") == 1 then
         require("nvim-treesitter").install(parsers)
+
+        --Verilog file type doesn't match neovim name
+        vim.treesitter.language.register("systemverilog", "verilog")
+        vim.api.nvim_create_autocmd("FileType", {
+            pattern = vim.iter(parsers):map(vim.treesitter.language.get_filetypes):flatten():totable(),
+            callback = function() vim.treesitter.start() end,
+        })
     end
 
     require('nvim-tree').setup {}
@@ -183,11 +191,6 @@ if vim.pack then
             }
         }
     end
-
-    vim.api.nvim_create_autocmd("FileType", {
-        pattern = vim.iter(parsers):map(vim.treesitter.language.get_filetypes):flatten():totable(),
-        callback = function() vim.treesitter.start() end,
-    })
 end
 
 vim.opt.laststatus = 3
