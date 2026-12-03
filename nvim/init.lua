@@ -8,6 +8,7 @@ if vim.pack then
         gh("nvim-tree/nvim-web-devicons"),         --LuaLine/nvim-tree dependency
         gh('nvim-lualine/lualine.nvim'),           --Line
         gh("hrsh7th/cmp-nvim-lsp"),                --nvim-cmp dependency
+        gh("hrsh7th/cmp-nvim-lsp-signature-help"), --nvim-cmp signature dependency
         gh("hrsh7th/cmp-buffer"),                  --nvim-cmp dependency
         gh("hrsh7th/cmp-path"),                    --nvim-cmp dependency
         gh("L3MON4D3/LuaSnip"),                    --Snippet Engine (integrates with nvim-cmp)
@@ -117,10 +118,11 @@ if vim.pack then
             ["<S-Tab>"] = cmp.mapping.select_prev_item(),
         },
         sources = cmp.config.sources({
-            { name = "nvim_lsp" },
             { name = "buffer" },
+            { name = "nvim_lsp" },
             { name = "path" },
             { name = 'luasnip' },
+            { name = 'nvim_lsp_signature_help' }
         }),
         snippet = {
             expand = function(args)
