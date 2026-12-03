@@ -3,25 +3,28 @@ local cb = function(x) return 'https://codeberg.org/' .. x end
 
 if vim.pack then
     vim.pack.add({
-        gh("ellisonleao/gruvbox.nvim"),            --Theme
-        gh("kdheepak/lazygit.nvim"),               --Lazygit integration
-        gh("nvim-tree/nvim-web-devicons"),         --LuaLine/nvim-tree dependency
-        gh('nvim-lualine/lualine.nvim'),           --Line
-        gh("hrsh7th/cmp-nvim-lsp"),                --nvim-cmp dependency
-        gh("hrsh7th/cmp-nvim-lsp-signature-help"), --nvim-cmp signature dependency
-        gh("hrsh7th/cmp-buffer"),                  --nvim-cmp dependency
-        gh("hrsh7th/cmp-path"),                    --nvim-cmp dependency
-        gh("L3MON4D3/LuaSnip"),                    --Snippet Engine (integrates with nvim-cmp)
-        gh("saadparwaiz1/cmp_luasnip"),            --Abandoned, so git latest is okay. LuaSnip source for nvim-cmp
-        gh("hrsh7th/nvim-cmp"),                    --Autofill
-        gh("neovim/nvim-lspconfig"),                --Default LSP configs
-        gh("folke/lazydev.nvim"),                  --Extensions for lua_ls lsp
-        cb("mfussenegger/nvim-jdtls"),             --Extensions for jdtls (java) lsp
-        gh("nvim-tree/nvim-tree.lua"),             --File Browser
-        gh("nvim-lua/plenary.nvim"),               --obsidian.nvim dependency
-        { src = gh("obsidian-nvim/obsidian.nvim"), --obsidian integration
-          version = vim.version.range("*") },
-        gh("lewis6991/gitsigns.nvim"),             --git diff indication
+        gh("ellisonleao/gruvbox.nvim"),              --Theme
+        gh("kdheepak/lazygit.nvim"),                 --Lazygit integration
+        gh("nvim-tree/nvim-web-devicons"),           --LuaLine/nvim-tree dependency
+        gh('nvim-lualine/lualine.nvim'),             --Line
+        gh("hrsh7th/cmp-nvim-lsp"),                  --nvim-cmp dependency
+        gh("hrsh7th/cmp-nvim-lsp-signature-help"),   --nvim-cmp signature dependency
+        gh("hrsh7th/cmp-buffer"),                    --nvim-cmp dependency
+        gh("hrsh7th/cmp-path"),                      --nvim-cmp dependency
+        gh("L3MON4D3/LuaSnip"),                      --Snippet Engine (integrates with nvim-cmp)
+        gh("saadparwaiz1/cmp_luasnip"),              --Abandoned, so git latest is okay. LuaSnip source for nvim-cmp
+        gh("hrsh7th/nvim-cmp"),                      --Autofill
+        gh("neovim/nvim-lspconfig"),                 --Default LSP configs
+        gh("folke/lazydev.nvim"),                    --Extensions for lua_ls lsp
+        cb("mfussenegger/nvim-jdtls"),               --Extensions for jdtls (java) lsp
+        gh("nvim-tree/nvim-tree.lua"),               --File Browser
+        gh("nvim-lua/plenary.nvim"),                 --obsidian.nvim dependency
+        {
+            src = gh("obsidian-nvim/obsidian.nvim"), --obsidian integration
+            version = vim.version.range("*")
+        },
+        gh("lewis6991/gitsigns.nvim"),         --git diff indication
+        gh("nvim-treesitter/nvim-treesitter"), --improved syntax highlighting
     })
 
 
@@ -37,17 +40,17 @@ if vim.pack then
 
     local langs = {
         { prog = "arduino-language-server", lsp = "arduino_language_server" },
-        { prog = "asm-lsp",               lsp = "asm_lsp" },
-        { prog = "bash-language-server",  lsp = "bashls" },
-        { prog = "clangd",                lsp = "clangd" },
-        { prog = "jdtls",                 lsp = "jdtls" },
-        { prog = "lua-language-server",   lsp = "lua_ls" },
-        { prog = "matlab-language-server", lsp = "matlab_ls" },
-        { prog = "nil",                   lsp = "nil_ls" },
-        { prog = "pylsp",                 lsp = "pylsp" },
-        { prog = "rust-analyzer",         lsp = "rust_analyzer" },
-        { prog = "slang-server",          lsp = "slang_server" }, --verilog completion (verible has none)
-        { prog = "verible-verilog-ls",    lsp = "verible" },
+        { prog = "asm-lsp",                 lsp = "asm_lsp" },
+        { prog = "bash-language-server",    lsp = "bashls" },
+        { prog = "clangd",                  lsp = "clangd" },
+        { prog = "jdtls",                   lsp = "jdtls" },
+        { prog = "lua-language-server",     lsp = "lua_ls" },
+        { prog = "matlab-language-server",  lsp = "matlab_ls" },
+        { prog = "nil",                     lsp = "nil_ls" },
+        { prog = "pylsp",                   lsp = "pylsp" },
+        { prog = "rust-analyzer",           lsp = "rust_analyzer" },
+        { prog = "slang-server",            lsp = "slang_server" }, --verilog completion (verible has none)
+        { prog = "verible-verilog-ls",      lsp = "verible" },
     }
 
     -- verible formats via its LSP; flags are verible-verilog-format style options
@@ -131,6 +134,25 @@ if vim.pack then
         },
     })
 
+    local parsers = {
+        "arduino",
+        "asm",
+        "bash",
+        "c",
+        "cpp",
+        "java",
+        "lua",
+        "markdown",
+        "matlab",
+        "nix",
+        "python",
+        "rust",
+        "systemverilog",
+    }
+    if vim.fn.executable("tree-sitter") == 1 then
+        require("nvim-treesitter").install(parsers)
+    end
+
     require('nvim-tree').setup {}
 
     require("lualine").setup {}
@@ -148,6 +170,11 @@ if vim.pack then
             }
         }
     end
+
+    vim.api.nvim_create_autocmd("FileType", {
+        pattern = vim.iter(parsers):map(vim.treesitter.language.get_filetypes):flatten():totable(),
+        callback = function() vim.treesitter.start() end,
+    })
 end
 
 vim.opt.laststatus = 3
@@ -185,7 +212,7 @@ vim.cmd("autocmd BufEnter * set fo-=c fo-=r fo-=o")
 vim.cmd("autocmd BufWritePre * %s/\\s\\+$//e")
 -- return to last edit position when opening a file
 vim.cmd(
-"autocmd BufReadPost * if line(\"'\\\"\") > 0 && line(\"'\\\"\") <= line(\"$\") | exe \"normal! g'\\\"\" | endif")
+    "autocmd BufReadPost * if line(\"'\\\"\") > 0 && line(\"'\\\"\") <= line(\"$\") | exe \"normal! g'\\\"\" | endif")
 
 --map q to quit in normal mode
 vim.api.nvim_set_keymap("n", "q", ":q<CR>", { noremap = true, silent = true })

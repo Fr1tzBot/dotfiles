@@ -5,6 +5,7 @@
         bash-language-server
         clang-tools
         claude-code
+        gcc
         jdt-language-server
         lua-language-server
         matlab-language-server
@@ -13,6 +14,7 @@
         rust-analyzer
         shellcheck
         slang-server
+        tree-sitter
         verible
     ];
 }
