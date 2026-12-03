@@ -129,6 +129,8 @@ else
     appendPath "$HOME/bin"
 fi
 
+unset setPath
+
 # doas root command completion
 has doas && complete -F _root_command doas
 
