@@ -60,9 +60,7 @@ if vim.pack then
     --ensure lsps know cmp capabilities
     vim.lsp.config(
         "*",
-        {
-            capabilities = require("cmp_nvim_lsp").default_capabilities()
-        }
+        { capabilities = require("cmp_nvim_lsp").default_capabilities() }
     )
 
     -- verible formats via its LSP; flags are verible-verilog-format style options
@@ -82,7 +80,8 @@ if vim.pack then
                 formatting = {
                     command = {
                         'alejandra', '--quiet',
-                        '--experimental-config', vim.fn.expand('~/Documents/dotfiles/alejandra.toml'),
+                        '--experimental-config',
+                        vim.fn.expand('~/Documents/dotfiles/alejandra.toml'),
                         '-',
                     },
                 },
