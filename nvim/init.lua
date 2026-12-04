@@ -173,7 +173,11 @@ if vim.pack then
         })
     end
 
-    require('nvim-tree').setup {}
+    require('nvim-tree').setup({
+        git = {
+            ignore = false,
+        },
+    })
 
     require("lualine").setup {}
 
