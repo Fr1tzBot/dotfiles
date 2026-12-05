@@ -89,7 +89,7 @@ layout {
     preset-column-widths {
         proportion 0.125
         proportion 0.25
-        proportion 0.275
+        proportion 0.375
         proportion 0.5
         proportion 0.625
         proportion 0.75
@@ -101,6 +101,7 @@ layout {
     preset-window-heights {
         proportion 0.125
         proportion 0.25
+        proportion 0.375
         proportion 0.5
         proportion 0.625
         proportion 0.75
