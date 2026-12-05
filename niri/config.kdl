@@ -62,6 +62,11 @@ output "Dell Inc. DELL 2007FP C95367AU4E6S" {
     transform "normal"
 }
 
+output "Samsung Electric Company Odyssey G40B HCJX501308" {
+    mode "1920x1080@240"
+    transform "normal"
+}
+
 
 // Settings that influence how windows are positioned and sized.
 // Find more information on the wiki:
@@ -82,17 +87,23 @@ layout {
 
     // You can customize the widths that "switch-preset-column-width" (Mod+R) toggles between.
     preset-column-widths {
-        proportion 0.33333
+        proportion 0.125
+        proportion 0.25
         proportion 0.5
-        proportion 0.66667
+        proportion 0.625
+        proportion 0.75
+        proportion 0.875
         proportion 1.0
     }
 
     // You can also customize the heights that "switch-preset-window-height" (Mod+Shift+R) toggles between.
     preset-window-heights {
-        proportion 0.33333
+        proportion 0.125
+        proportion 0.25
         proportion 0.5
-        proportion 0.66667
+        proportion 0.625
+        proportion 0.75
+        proportion 0.875
         proportion 1.0
     }
 
