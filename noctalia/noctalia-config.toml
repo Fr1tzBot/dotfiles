@@ -19,10 +19,11 @@ start = [ "session", "launcher", "wallpaper", "workspaces", "media", "tray" ]
     [[bar.default.capsule_group]]
     accordion = false
     accordion_direction = "end"
+    border_width = 1.0
     enabled = true
     fill = "surface_container"
     id = "g1"
-    members = [ "notifications", "volume", "network", "bluetooth", "cpu", "ram", "battery", "date", "clock" ]
+    members = [ "notifications", "volume", "network", "bluetooth", "kbd_backlight", "cpu", "ram", "battery", "date", "clock" ]
     opacity = 1.0
     padding = 6.0
 
@@ -44,7 +45,12 @@ auto_locate = true
 [lockscreen_widgets]
 enabled = false
 schema_version = 2
-widget_order = [ "lockscreen-login-box@eDP-1", "lockscreen-login-box@DP-1", "lockscreen-login-box@DP-2" ]
+widget_order = [
+    "lockscreen-login-box@eDP-1",
+    "lockscreen-login-box@DP-1",
+    "lockscreen-login-box@DP-2",
+    "lockscreen-login-box@winit"
+]
 
     [lockscreen_widgets.grid]
     cell_size = 16
@@ -138,6 +144,35 @@ widget_order = [ "lockscreen-login-box@eDP-1", "lockscreen-login-box@DP-1", "loc
         show_unlock_hint = true
         show_weather = true
 
+    [lockscreen_widgets.widget."lockscreen-login-box@winit"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 960.0
+    cy = 1338.0
+    output = "winit"
+    placement_height = 1520.0
+    placement_width = 1920.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@winit".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_media_controls = true
+        show_password_reveal = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
 [osd]
 border = false
 offset_y = 168
@@ -201,6 +236,16 @@ visualization = "none"
 
 [widget.date]
 format = "{:%m/%d/%y}"
+
+[widget.kbd_backlight]
+glyph = "keyboard"
+tooltip = "Keyboard backlight"
+type = "custom_button"
+
+    [widget.kbd_backlight.actions]
+    left = "keyboard-backlight-toggle"
+    scroll_down = "keyboard-backlight-down"
+    scroll_up = "keyboard-backlight-up"
 
 [widget.launcher]
 enabled = false
