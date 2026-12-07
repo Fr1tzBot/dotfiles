@@ -59,7 +59,7 @@ output "Apple Computer Inc Apple Panel 4533e685" {
 
 output "Dell Inc. DELL 2007FP C95367AU4E6S" {
     mode "1600x1200@60"
-    transform "270"
+    transform "90"
 }
 
 output "Samsung Electric Company Odyssey G40B HCJX501308" {
