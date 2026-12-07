@@ -29,7 +29,7 @@
                 })
                 dashboard
                 displaylayerprogress
-                printtimegenius
+                future
                 themeify
             ];
     };
