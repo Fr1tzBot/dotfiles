@@ -11,6 +11,19 @@
             device = "/swap";
         }
     ];
-    services.octoprint.enable = true;
+    services.octoprint = {
+        enable = true;
+        extraConfig.plugins._disabled = [ "softwareupdate" ];
+        plugins = ps: with ps; [
+            (buildPythonPackage rec {
+             pname = "gcode_thumbnail_tool";
+             version = "0.1.3";
+             pyproject = true;
+             src = fetchPypi { inherit pname version; hash = ""; };
+             build-system = [ setuptools ];
+             dependencies = [ pillow ];
+  })
+        ];
+    };
     networking.firewall.allowedTCPPorts = [5000];
 }
