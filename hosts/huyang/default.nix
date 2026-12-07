@@ -27,6 +27,8 @@
                     build-system = [setuptools];
                     dependencies = [pillow];
                 })
+                dashboard
+                printtimegenius
                 themeify
             ];
     };
