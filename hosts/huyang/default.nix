@@ -22,7 +22,7 @@
                     pyproject = true;
                     src = fetchPypi {
                         inherit pname version;
-                        hash = "";
+                        hash = "sha256-7HwOKjZ5ersev6RRTABEr/bXI4KLXZC+BnusOk3IRmw=";
                     };
                     build-system = [setuptools];
                     dependencies = [pillow];
