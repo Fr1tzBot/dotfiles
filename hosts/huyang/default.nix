@@ -28,6 +28,7 @@
                     dependencies = [pillow];
                 })
                 dashboard
+                displaylayerprogress
                 printtimegenius
                 themeify
             ];
