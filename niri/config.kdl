@@ -62,6 +62,11 @@ output "Dell Inc. DELL 2007FP C95367AU4E6S" {
     transform "90"
 }
 
+output "Dell Inc. DELL 2007WFP HF73076Q1FLL" {
+    mode "1680x1050@60"
+    transform "normal"
+}
+
 output "Samsung Electric Company Odyssey G40B HCJX501308" {
     mode "1920x1080@240"
     transform "normal"
