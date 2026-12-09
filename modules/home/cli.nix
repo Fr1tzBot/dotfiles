@@ -10,6 +10,7 @@
         ".launchscripts".source = ../../bash/.launchscripts;
         ".gitconfig".source = ../../git/.gitconfig;
         ".ssh/config".source = ../../ssh/.ssh/config;
+        ".ssh/authorized_keys".source = ../../ssh/.ssh/authorized_keys;
 
         "bin" = {
             source = ../../bin;
