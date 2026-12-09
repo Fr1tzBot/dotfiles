@@ -39,6 +39,7 @@ in {
         ffmpegthumbnailer
         gimp
         gnome-firmware
+        lan-mouse
         meld
         mpv
         obsidian
