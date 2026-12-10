@@ -34,6 +34,7 @@ has md5sum && alias md5="md5sum"
 has xdg-open && alias open="xdg-open"
 
 #Text Editor Aliases
+#TODO: use the already-set $EDITOR here instead of this
 # shellcheck disable=SC2139
 setEditor() {
     [ "$1" != "vim" ] && alias vim="$1";
