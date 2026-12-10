@@ -164,6 +164,11 @@ elif has nano ; then
     EDITOR=$(command -v "nano")
 fi
 
+if has sops ; then
+    has nvim && export SOPS_EDITOR="$EDITOR -n -i NONE"
+    has vim && export SOPS_EDITOR="$EDITOR -n -i NONE -c 'set noundofile nobackup nowritebackup'"
+    has nano && export SOPS_EDITOR="$EDITOR -I"
+fi
 
 has "wayland-scanner" && export ELECTRON_OZONE_PLATFORM_HINT="wayland"
 
