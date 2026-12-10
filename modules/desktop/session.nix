@@ -8,6 +8,7 @@
     hardware.graphics.enable = true;
 
     programs.niri.enable = true;
+    programs.niri.package = inputs.niri-git.packages.${pkgs.stdenv.hostPlatform.system}.niri;
     systemd.user.services.niri.enableDefaultPath = false;
 
     environment.systemPackages = with pkgs; [

@@ -63,7 +63,7 @@ output "Dell Inc. DELL 2007FP C95367AU4E6S" {
 }
 
 output "Dell Inc. DELL 2007WFP HF73076Q1FLL" {
-    mode "1680x1050@60"
+    mode "1680x1050@59.883"
     transform "normal"
 }
 

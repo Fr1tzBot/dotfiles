@@ -14,6 +14,11 @@
 
         luciole.url = "github:noctalia-dev/luciole/cachix";
 
+        niri-git = {
+            url = "github:niri-wm/niri";
+            inputs.nixpkgs.follows = "nixpkgs";
+        };
+
         # Touch ID userspace and the kernel's patched bindgen for modules/mesa. Not followed: its packages are
         # built from its own nixpkgs and apple-silicon pins, as Aurora tests them.
         nixos-aurora.url = "github:aurora-silicon/nixos-aurora";
