@@ -30,4 +30,11 @@
             "noauto" # optional: don't mount at boot, only on access
         ];
     };
+
+    sops.defaultSopsFile = ../../secrets/antilles.yaml;
+    sops.secrets.ssh_id_ed25519 = {
+        owner = "fritz";
+        mode = "0400";
+        path = "/home/fritz/.ssh/id_ed25519";
+    };
 }

@@ -7,6 +7,10 @@
     networking.hostName = "botzRus2";
     environment.systemPackages = [pkgs.prusa-slicer];
     sops.defaultSopsFile = ../../secrets/botzRus2.yaml;
-    sops.secrets.test = {};
+    sops.secrets.ssh_id_ed25519 = {
+        owner = "fritz";
+        mode = "0400";
+        path = "/home/fritz/.ssh/id_ed25519";
+    };
     system.stateVersion = "26.05"; # Don't mess with this alr bud
 }
