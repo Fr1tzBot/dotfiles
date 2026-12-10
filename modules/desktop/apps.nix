@@ -47,6 +47,9 @@ in {
         wl-clipboard-rs
     ];
 
+    # lan-mouse (pairing is configured in its GUI)
+    networking.firewall.allowedUDPPorts = [4242];
+
     services.gvfs.enable = true;
     services.udisks2 = {
         enable = true;
