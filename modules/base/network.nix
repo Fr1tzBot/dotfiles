@@ -1,6 +1,8 @@
 {config, ...}: let
     bare_metal = !config.boot.isContainer;
 in {
+    imports = [./wifi.nix];
+
     networking.networkmanager.wifi.backend = "iwd";
     networking.networkmanager.enable = bare_metal;
 
