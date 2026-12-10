@@ -165,9 +165,13 @@ elif has nano ; then
 fi
 
 if has sops ; then
-    has nvim && export SOPS_EDITOR="$EDITOR -n -i NONE"
-    has vim && export SOPS_EDITOR="$EDITOR -n -i NONE -c 'set noundofile nobackup nowritebackup'"
-    has nano && export SOPS_EDITOR="$EDITOR -I"
+    if has nvim ; then
+        export SOPS_EDITOR="$EDITOR -n -i NONE"
+    elif has vim ; then
+        export SOPS_EDITOR="$EDITOR -n -i NONE -c 'set noundofile nobackup nowritebackup'"
+    elif has nano ; then
+        export SOPS_EDITOR="$EDITOR -I"
+    fi
 fi
 
 has "wayland-scanner" && export ELECTRON_OZONE_PLATFORM_HINT="wayland"
