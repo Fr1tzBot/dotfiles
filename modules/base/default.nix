@@ -7,6 +7,7 @@
         ./maintenance.nix
         ./network.nix
         ./nix.nix
+        ./secrets.nix
         ./security.nix
         ./users.nix
     ];
