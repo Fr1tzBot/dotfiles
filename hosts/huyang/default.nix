@@ -29,7 +29,6 @@
                 })
                 dashboard
                 displaylayerprogress
-                future
                 themeify
             ];
     };
