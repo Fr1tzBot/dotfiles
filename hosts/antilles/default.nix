@@ -1,4 +1,8 @@
-{pkgs, ...}: {
+{
+    config,
+    pkgs,
+    ...
+}: {
     imports = [./hardware-configuration.nix];
     environment.systemPackages = [pkgs.spotify pkgs.google-chrome];
     boot.kernelPackages = pkgs.linuxPackages_latest;
@@ -36,5 +40,27 @@
         owner = "fritz";
         mode = "0400";
         path = "/home/fritz/.ssh/id_ed25519";
+    };
+
+    # Offload builds (e.g. git niri) to jesse. Key is root-only; nix-daemon reads it.
+    sops.secrets.nix_builder_ssh_key = {};
+    nix.distributedBuilds = true;
+    nix.settings.builders-use-substitutes = true;
+    nix.buildMachines = [
+        {
+            hostName = "jesse.lan";
+            protocol = "ssh-ng";
+            sshUser = "nix-ssh";
+            sshKey = config.sops.secrets.nix_builder_ssh_key.path;
+            systems = ["x86_64-linux"];
+            maxJobs = 10;
+            speedFactor = 4;
+            supportedFeatures = ["big-parallel" "nixos-test" "benchmark"];
+        }
+    ];
+    # Root has no known_hosts; pin jesse's host key so builds can't be redirected to an impostor.
+    programs.ssh.knownHosts.jesse = {
+        hostNames = ["jesse.lan"];
+        publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDl78na9y1o7BGmEzEkXQgtdNL3ExQxUuhXNcclSS/X9";
     };
 }
