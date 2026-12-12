@@ -1,4 +1,4 @@
-{...}: {
+{pkgs, ...}: {
     home.stateVersion = "26.05";
 
     home.file = {
@@ -23,6 +23,23 @@
     };
     programs.tealdeer.enable = true;
     services.tldr-update.period = "daily";
+    systemd.user.services.nvim-pack-update = {
+        Unit.Description = "Update Neovim plugins (vim.pack)";
+        Service = {
+            Type = "oneshot";
+            Environment = ["PATH=${pkgs.git}/bin:${pkgs.coreutils}/bin"];
+            ExecStart = ''${pkgs.neovim}/bin/nvim --headless "+lua vim.pack.update(nil, { force = true })" +qa'';
+        };
+    };
+    systemd.user.timers.nvim-pack-update = {
+        Unit.Description = "Update Neovim plugins (vim.pack)";
+        Timer = {
+            OnCalendar = "daily";
+            Persistent = true;
+            RandomizedDelaySec = "1h";
+        };
+        Install.WantedBy = ["timers.target"];
+    };
     xdg.configFile = {
         "fastfetch/config.jsonc".source = ../../fastfetch/config.jsonc;
         "cava/config".source = ../../cava/config;
