@@ -7,6 +7,7 @@
         claude-code
         fd
         gcc
+        gh
         gnumake
         jdt-language-server
         lua-language-server
