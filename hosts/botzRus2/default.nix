@@ -6,6 +6,7 @@
     mesa.auroraTouchId.enable = true;
     networking.hostName = "botzRus2";
     environment.systemPackages = [pkgs.prusa-slicer];
+    services.tailscale.enable = true;
     sops.defaultSopsFile = ../../secrets/botzRus2.yaml;
     sops.secrets.ssh_id_ed25519 = {
         owner = "fritz";
