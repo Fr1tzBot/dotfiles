@@ -33,25 +33,32 @@ jobs:
         runs-on: ubuntu-24.04
         timeout-minutes: 30
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
 
             - uses: cachix/install-nix-action@v31
 
-            # Pulls from fr1tzbot and noctalia, pushes what this job builds to fr1tzbot. Not pushed (the cache is
-            # public): unfree packages and their downloads, the Widevine/lacros blobs and Aurora's AVD firmware, and
-            # noctalia's own packages, which its cache already serves.
-            - uses: cachix/cachix-action@v16
+            # Pulls from fr1tzbot and noctalia. Pushing is done by .github/cachix-push.sh at the end of the job, because
+            # the action's pushFilter does not stop a filtered path from being uploaded as part of another path's
+            # closure (system-path uploaded google-chrome with it).
+            - uses: cachix/cachix-action@v18
               with:
                   name: fr1tzbot
                   authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
                   extraPullNames: noctalia
-                  pushFilter: '-(noctalia(-greeter)?-[0-9]|luciole-|claude-code-|claude\.zst$|obsidian-|spotify-|google-chrome|widevine|lacros-|avd-fw-)'
+                  skipPush: true
 
             # One invocation so shared paths are fetched and built once; --keep-going reports every failing host.
             - name: Build systems
               run: |
                   nix build --keep-going --no-link \
                       .#nixosConfigurations.{antilles,huyang,jesse,kickback}.config.system.build.toplevel
+
+            # Also after a failed build: whatever did build (niri, ...) is still worth caching.
+            - name: Push to Cachix
+              if: ${{ !cancelled() }}
+              env:
+                  CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+              run: .github/cachix-push.sh fr1tzbot
 
             - name: Check formatting
               if: ${{ !cancelled() }}
@@ -62,19 +69,19 @@ jobs:
         runs-on: ubuntu-24.04-arm
         timeout-minutes: ${{ inputs.botzrus2_full && 360 || 30 }}
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
 
             - uses: cachix/install-nix-action@v31
 
-            # Pulls from fr1tzbot and noctalia, pushes what this job builds to fr1tzbot. Not pushed (the cache is
-            # public): unfree packages and their downloads, the Widevine/lacros blobs and Aurora's AVD firmware, and
-            # noctalia's own packages, which its cache already serves.
-            - uses: cachix/cachix-action@v16
+            # Pulls from fr1tzbot and noctalia. Pushing is done by .github/cachix-push.sh at the end of the job, because
+            # the action's pushFilter does not stop a filtered path from being uploaded as part of another path's
+            # closure (system-path uploaded google-chrome with it).
+            - uses: cachix/cachix-action@v18
               with:
                   name: fr1tzbot
                   authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
                   extraPullNames: noctalia
-                  pushFilter: '-(noctalia(-greeter)?-[0-9]|luciole-|claude-code-|claude\.zst$|obsidian-|spotify-|google-chrome|widevine|lacros-|avd-fw-)'
+                  skipPush: true
 
             # Instantiates the whole system, kernel included: catches every evaluation error.
             - name: Evaluate system
@@ -95,3 +102,9 @@ jobs:
             - name: Build full system
               if: ${{ inputs.botzrus2_full }}
               run: nix build --keep-going --no-link .#nixosConfigurations.botzRus2.config.system.build.toplevel
+
+            - name: Push to Cachix
+              if: ${{ !cancelled() }}
+              env:
+                  CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+              run: .github/cachix-push.sh fr1tzbot
