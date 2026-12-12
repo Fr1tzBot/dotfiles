@@ -1,0 +1,92 @@
+# Builds every NixOS host to catch broken configs before they reach a machine.
+#
+# Cost: the x86_64 hosts share one job, so the common closure is downloaded once and niri-git is compiled once.
+# botzRus2 gets a full evaluation and builds everything except its Aurora kernel (hours on a hosted runner); the
+# kernel's generated config, m1n1, niri, fprintd and the rest of the system are still built. A full botzRus2 build can
+# be started by hand from the Actions tab (Run workflow → botzrus2_full).
+name: NixOS build
+
+on:
+    push:
+        branches: [main]
+        paths-ignore: [README.md, LICENSE]
+    pull_request:
+        paths-ignore: [README.md, LICENSE]
+    workflow_dispatch:
+        inputs:
+            botzrus2_full:
+                description: "Also build botzRus2's full system, including the Aurora kernel (slow)"
+                type: boolean
+                default: false
+
+# A newer push to the same branch or PR makes an in-progress run pointless.
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+
+jobs:
+    x86_64:
+        name: x86_64 hosts (antilles, huyang, jesse, kickback)
+        runs-on: ubuntu-24.04
+        timeout-minutes: 60
+        steps:
+            - uses: actions/checkout@v4
+
+            # The desktop closures unpack to >12 GiB; the stock image leaves ~14 GiB free.
+            - name: Free disk space
+              run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/local/share/boost
+
+            - uses: cachix/install-nix-action@v31
+              with:
+                  extra_nix_config: |
+                      extra-substituters = https://noctalia.cachix.org
+                      extra-trusted-public-keys = noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=
+
+            # One invocation so shared paths are fetched and built once; --keep-going reports every failing host.
+            - name: Build systems
+              run: |
+                  nix build --keep-going --no-link \
+                      .#nixosConfigurations.{antilles,huyang,jesse,kickback}.config.system.build.toplevel
+
+            - name: Check formatting
+              if: ${{ !cancelled() }}
+              run: nix run nixpkgs#alejandra -- --check .
+
+    botzRus2:
+        name: botzRus2 (aarch64)
+        runs-on: ubuntu-24.04-arm
+        timeout-minutes: ${{ inputs.botzrus2_full && 360 || 60 }}
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Free disk space
+              run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/local/share/boost
+
+            - uses: cachix/install-nix-action@v31
+              with:
+                  extra_nix_config: |
+                      extra-substituters = https://noctalia.cachix.org
+                      extra-trusted-public-keys = noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=
+
+            # Instantiates the whole system, kernel included: catches every evaluation error.
+            - name: Evaluate system
+              run: nix eval --raw .#nixosConfigurations.botzRus2.config.system.build.toplevel.drvPath
+
+            # Everything heavy that does not need the kernel itself. The kernel config is generated from the patched
+            # tree, so a structuredExtraConfig option the tree no longer has still fails here.
+            - name: Build system without kernel
+              if: ${{ !inputs.botzrus2_full }}
+              run: |
+                  c=.#nixosConfigurations.botzRus2.config
+                  nix build --keep-going --no-link \
+                      "$c.system.path" \
+                      "$c.home-manager.users.fritz.home.activationPackage" \
+                      "$c.boot.kernelPackages.kernel.configfile" \
+                      "$c.boot.m1n1Package"
+
+            - name: Build full system
+              if: ${{ inputs.botzrus2_full }}
+              run: nix build --keep-going --no-link .#nixosConfigurations.botzRus2.config.system.build.toplevel
