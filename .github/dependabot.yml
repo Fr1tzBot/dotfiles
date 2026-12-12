@@ -1,0 +1,16 @@
+# Keeps the actions in .github/workflows current. Flake inputs are not handled here (Dependabot has no Nix support).
+version: 2
+updates:
+    - package-ecosystem: github-actions
+      directory: /
+      schedule:
+          interval: weekly
+      # Skip releases younger than a week: a broken or compromised release is usually caught by then.
+      cooldown:
+          default-days: 7
+      # One PR (and one CI run) for all actions instead of one per action.
+      groups:
+          actions:
+              patterns: ["*"]
+      commit-message:
+          prefix: ci
