@@ -19,18 +19,18 @@ if has ls ; then
     alias l="ls -CF --color=auto"
     alias ll="ls -Alh --color=auto"
 fi
-has pwd && alias pwd="pwd -P"
-has doas && alias sudo="doas"
-has clear && alias cls="clear"
-has exit && alias q="exit"
-has which && alias which="which -a"
 has cd && alias ..="cd .."
-has thefuck && eval "$(thefuck --alias)"
-has fuck && alias fk="fuck"
+has clear && alias cls="clear"
 has dd && alias dd="dd status=progress"
+has doas && alias sudo="doas"
 has du && alias dush="du -sh"
+has exit && alias q="exit"
+has fuck && alias fk="fuck"
 has gcc && alias gcc="gcc -Wall"
 has md5sum && alias md5="md5sum"
+has pwd && alias pwd="pwd -P"
+has thefuck && eval "$(thefuck --alias)"
+has which && alias which="which -a"
 has xdg-open && alias open="xdg-open"
 
 #Text Editor Aliases
@@ -79,15 +79,15 @@ unset setViewer
 has zspotify && alias zspotify="zspotify -s"
 
 #Youtube Aliases
-has ytfzf && alias yt="ytfzf"
 has youtube-dl && alias ytdl="youtube-dl --external-downloader=aria2c --external-downloader-args='--max-concurrent-downloads=20 --continue=true --max-connection-per-server=16 --split=20 --optimize-concurrent-downloads=true'"
 has youtube-dl && alias ytmp3="youtube-dl -x --audio-format=flac --audio-quality=0 --external-downloader=aria2c --external-downloader-args='--max-concurrent-downloads=20 --continue=true --max-connection-per-server=16 --split=20 --optimize-concurrent-downloads=true'"
+has ytfzf && alias yt="ytfzf"
 has ytfzf && alias ytsearch="ytfzf -L"
 
 #Archive Aliases
 has 7z && alias un7z="7z x" && alias unrar="7z x"
-has tar && alias untar="tar -xvf"
 has tar && alias ungz="tar -xvzf"
+has tar && alias untar="tar -xvf"
 
 #Networking Aliases
 has Wireshark && alias wireshark="Wireshark"
@@ -118,18 +118,18 @@ elif has kitty ; then
 fi
 
 #Other software aliases
-has lazygit && alias lg="lazygit"
-has ddgr && alias search="ddgr"
-has lynx && alias www="lynx"
-has aria2c && alias ddl="aria2c --max-concurrent-downloads=20 --check-integrity=true --continue=true --max-connection-per-server=16 --split=20 --optimize-concurrent-downloads=true"
 has Discord && alias discord="Discord"
+has aria2c && alias ddl="aria2c --max-concurrent-downloads=20 --check-integrity=true --continue=true --max-connection-per-server=16 --split=20 --optimize-concurrent-downloads=true"
+has ddgr && alias search="ddgr"
+has lazygit && alias lg="lazygit"
+has lynx && alias www="lynx"
+has matlab && alias matlab="matlab -nodisplay -nosplash -nojvm -r"
 has mpv && alias mpv="mpv --no-input-default-bindings"
 has obsidian && alias obs="obsidian"
-has matlab && alias matlab="matlab -nodisplay -nosplash -nojvm -r"
 
 #Spelling aliases
+has fastfetch $$ alias neofetch="fastfetch"
+has lazygit && alias gl="lg"
 has ls && alias al="la"
 has ls && alias sl="ls"
-has lazygit && alias gl="lg"
-has fastfetch $$ alias neofetch="fastfetch"
 
