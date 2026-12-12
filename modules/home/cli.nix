@@ -13,7 +13,11 @@
         ".ssh/authorized_keys".source = ../../ssh/.ssh/authorized_keys;
 
         "bin" = {
-            source = ../../bin;
+            source = builtins.path {
+                name = "bin";
+                path = ../../bin;
+                filter = path: _type: baseNameOf path != "backup";
+            };
             recursive = true;
         };
     };
