@@ -16,7 +16,6 @@
         neovim
         nmap
         ripgrep
-        tealdeer
         tree
         unzip
         (viu.overrideAttrs (old: {cargoBuildFeatures = ["icy_sixel"];}))

@@ -21,6 +21,8 @@
             recursive = true;
         };
     };
+    programs.tealdeer.enable = true;
+    services.tldr-update.period = "daily";
     xdg.configFile = {
         "fastfetch/config.jsonc".source = ../../fastfetch/config.jsonc;
         "cava/config".source = ../../cava/config;
