@@ -36,10 +36,16 @@ jobs:
             - uses: actions/checkout@v4
 
             - uses: cachix/install-nix-action@v31
+
+            # Pulls from fr1tzbot and noctalia, pushes what this job builds to fr1tzbot. Not pushed (the cache is
+            # public): unfree packages and their downloads, the Widevine/lacros blobs and Aurora's AVD firmware, and
+            # noctalia's own packages, which its cache already serves.
+            - uses: cachix/cachix-action@v16
               with:
-                  extra_nix_config: |
-                      extra-substituters = https://noctalia.cachix.org
-                      extra-trusted-public-keys = noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=
+                  name: fr1tzbot
+                  authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+                  extraPullNames: noctalia
+                  pushFilter: '-(noctalia(-greeter)?-[0-9]|luciole-|claude-code-|claude\.zst$|obsidian-|spotify-|google-chrome|widevine|lacros-|avd-fw-)'
 
             # One invocation so shared paths are fetched and built once; --keep-going reports every failing host.
             - name: Build systems
@@ -59,10 +65,16 @@ jobs:
             - uses: actions/checkout@v4
 
             - uses: cachix/install-nix-action@v31
+
+            # Pulls from fr1tzbot and noctalia, pushes what this job builds to fr1tzbot. Not pushed (the cache is
+            # public): unfree packages and their downloads, the Widevine/lacros blobs and Aurora's AVD firmware, and
+            # noctalia's own packages, which its cache already serves.
+            - uses: cachix/cachix-action@v16
               with:
-                  extra_nix_config: |
-                      extra-substituters = https://noctalia.cachix.org
-                      extra-trusted-public-keys = noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4=
+                  name: fr1tzbot
+                  authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+                  extraPullNames: noctalia
+                  pushFilter: '-(noctalia(-greeter)?-[0-9]|luciole-|claude-code-|claude\.zst$|obsidian-|spotify-|google-chrome|widevine|lacros-|avd-fw-)'
 
             # Instantiates the whole system, kernel included: catches every evaluation error.
             - name: Evaluate system
