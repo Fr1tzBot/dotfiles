@@ -35,7 +35,7 @@ jobs:
         steps:
             - uses: actions/checkout@v7
 
-            - uses: cachix/install-nix-action@v31
+            - uses: cachix/install-nix-action@v32
 
             # Pulls from fr1tzbot and noctalia. Pushing is done by .github/cachix-push.sh at the end of the job, because
             # the action's pushFilter does not stop a filtered path from being uploaded as part of another path's
@@ -71,7 +71,7 @@ jobs:
         steps:
             - uses: actions/checkout@v7
 
-            - uses: cachix/install-nix-action@v31
+            - uses: cachix/install-nix-action@v32
 
             # Pulls from fr1tzbot and noctalia. Pushing is done by .github/cachix-push.sh at the end of the job, because
             # the action's pushFilter does not stop a filtered path from being uploaded as part of another path's
