@@ -118,6 +118,7 @@ elif has kitty ; then
 fi
 
 #Other software aliases
+has claude && alias cla="claude"
 has Discord && alias discord="Discord"
 has aria2c && alias ddl="aria2c --max-concurrent-downloads=20 --check-integrity=true --continue=true --max-connection-per-server=16 --split=20 --optimize-concurrent-downloads=true"
 has ddgr && alias search="ddgr"
