@@ -27,5 +27,5 @@ in {
         servers = ["time.mtu.edu" "time.cloudflare.com" "0.nixos.pool.ntp.org"];
     };
     services.openssh.enable = true;
-    services.zerotierone.enable = true;
+    services.tailscale.enable = true;
 }
