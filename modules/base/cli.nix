@@ -15,7 +15,6 @@
         htop
         neovim
         nmap
-        restic #this should be done with services.restic later
         ripgrep
         tealdeer
         tree

@@ -1,12 +1,36 @@
 {config, ...}: let
     bare_metal = !config.boot.isContainer;
 in {
+    sops.secrets = {
+        restic_password.sopsFile = ../../secrets/common.yaml;
+        restic_ssh_key.sopsFile = ../../secrets/common.yaml;
+    };
     services.earlyoom = {
         enable = true;
         enableNotifications = true;
     };
     services.fstrim.enable = bare_metal;
     services.fwupd.enable = bare_metal;
+    services.restic.backups.rex = {
+        repository = "sftp:fritz@rex.local:/media/4tbRaid/Backups/${config.networking.hostName}";
+        passwordFile = config.sops.secrets.restic_password.path;
+        extraOptions = [
+            "sftp.command='ssh fritz@rex.local -i ${config.sops.secrets.restic_ssh_key.path} -s sftp'"
+        ];
+        initialize = true;
+        paths = ["/home" "/etc"];
+        exclude = [
+            "/home/*/.cache"
+            "/home/*/.local/share/Trash"
+            "/home/fritz/mnt"
+        ];
+        timerConfig = {
+            OnCalendar = "daily";
+            Persistent = true;
+            RandomizedDelaySec = "1h";
+        };
+        pruneOpts = ["--keep-within 30d" "--keep-monthly 12"];
+    };
     services.smartd = {
         enable = bare_metal;
         defaults.monitored = "-a -o on -S on -n standby,q -W 4,45,60 -s (S/../.././02|L/../01/./03) ";
@@ -15,6 +39,10 @@ in {
     programs.git = {
         enable = true;
         config.safe.directory = "/home/fritz/Documents/dotfiles";
+    };
+    programs.ssh.knownHosts.rex = {
+        hostNames = ["rex.local"];
+        publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEcAdxxFsSQ/C8bwrAOIJPmB0GFI441yLg5VlpEUtZ31";
     };
     zramSwap.enable = bare_metal;
 }
