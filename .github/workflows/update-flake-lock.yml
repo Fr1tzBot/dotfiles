@@ -1,0 +1,81 @@
+# Updates flake.lock weekly and opens (or refreshes) a PR, so input bumps are built by CI before they reach a machine.
+#
+# Pushes and PRs made with GITHUB_TOKEN do not trigger other workflows, so the build is started explicitly with a
+# workflow_dispatch of nixos-build.yml on the update branch (the one event GITHUB_TOKEN may trigger). Its jobs run on
+# the branch's head commit, so their results show up as checks on the PR.
+#
+# The branch is rebuilt from main on every run: commits pushed to it by hand are overwritten by the next update.
+name: Update flake.lock
+
+on:
+    schedule:
+        - cron: "0 6 * * 1" # Mondays 06:00 UTC
+    workflow_dispatch:
+
+concurrency:
+    group: ${{ github.workflow }}
+    cancel-in-progress: false
+
+permissions:
+    contents: write # push the update branch
+    pull-requests: write # open / edit the PR
+    actions: write # dispatch nixos-build.yml
+
+env:
+    BRANCH: update-flake-lock
+    GH_TOKEN: ${{ github.token }}
+
+jobs:
+    update:
+        name: Update flake.lock
+        runs-on: ubuntu-24.04
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: main
+
+            - uses: cachix/install-nix-action@v32
+
+            - name: Update inputs
+              id: update
+              run: |
+                  git config user.name 'github-actions[bot]'
+                  git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+                  before=$(git rev-parse HEAD)
+                  nix flake update --commit-lock-file
+                  if [ "$(git rev-parse HEAD)" = "$before" ]; then
+                      echo "flake.lock is already up to date"
+                      echo "changed=false" >> "$GITHUB_OUTPUT"
+                  else
+                      echo "changed=true" >> "$GITHUB_OUTPUT"
+                  fi
+
+            - name: Push branch
+              if: steps.update.outputs.changed == 'true'
+              run: git push --force origin "HEAD:refs/heads/$BRANCH"
+
+            - name: Open or update PR
+              if: steps.update.outputs.changed == 'true'
+              run: |
+                  {
+                      echo "Automated \`nix flake update\` of \`main\`."
+                      echo
+                      echo '```'
+                      git log -1 --format=%b
+                      echo '```'
+                      echo
+                      echo "The NixOS build is dispatched by this workflow and reports its checks on this PR."
+                  } > "$RUNNER_TEMP/body.md"
+
+                  pr=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')
+                  if [ -n "$pr" ]; then
+                      gh pr edit "$pr" --body-file "$RUNNER_TEMP/body.md"
+                  else
+                      gh pr create --base main --head "$BRANCH" \
+                          --title "flake.lock: update" --body-file "$RUNNER_TEMP/body.md"
+                  fi
+
+            - name: Start NixOS build
+              if: steps.update.outputs.changed == 'true'
+              run: gh workflow run nixos-build.yml --ref "$BRANCH"
