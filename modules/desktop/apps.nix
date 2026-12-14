@@ -43,6 +43,7 @@ in {
         meld
         mpv
         obsidian
+        remmina
         webcord
         wl-clipboard-rs
     ];
