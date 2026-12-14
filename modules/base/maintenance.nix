@@ -12,10 +12,10 @@ in {
     services.fstrim.enable = bare_metal;
     services.fwupd.enable = bare_metal;
     services.restic.backups.rex = {
-        repository = "sftp:fritz@rex.local:/media/4tbRaid/Backups/${config.networking.hostName}";
+        repository = "sftp:fritz@rex.lan:/media/4tbRaid/Backups/${config.networking.hostName}";
         passwordFile = config.sops.secrets.restic_password.path;
         extraOptions = [
-            "sftp.command='ssh fritz@rex.local -i ${config.sops.secrets.restic_ssh_key.path} -s sftp'"
+            "sftp.command='ssh fritz@rex.lan -i ${config.sops.secrets.restic_ssh_key.path} -s sftp'"
         ];
         initialize = true;
         paths = ["/home" "/etc"];
@@ -41,7 +41,7 @@ in {
         config.safe.directory = "/home/fritz/Documents/dotfiles";
     };
     programs.ssh.knownHosts.rex = {
-        hostNames = ["rex.local"];
+        hostNames = ["rex.lan"];
         publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEcAdxxFsSQ/C8bwrAOIJPmB0GFI441yLg5VlpEUtZ31";
     };
     zramSwap.enable = bare_metal;
