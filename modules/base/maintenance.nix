@@ -41,7 +41,7 @@ in {
         config.safe.directory = "/home/fritz/Documents/dotfiles";
     };
     programs.ssh.knownHosts.rex = {
-        hostNames = ["rex.lan"];
+        hostNames = ["rex.lan" "rex.local"];
         publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEcAdxxFsSQ/C8bwrAOIJPmB0GFI441yLg5VlpEUtZ31";
     };
     zramSwap.enable = bare_metal;
