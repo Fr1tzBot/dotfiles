@@ -32,6 +32,7 @@ in {
     };
     programs.kdeconnect.enable = true;
     programs.luciole.enable = true;
+    programs.moonlight-qt.enable = true;
 
     environment.systemPackages = with pkgs; [
         adwaita-icon-theme
