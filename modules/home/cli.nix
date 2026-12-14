@@ -16,7 +16,7 @@
             source = builtins.path {
                 name = "bin";
                 path = ../../bin;
-                filter = path: _type: !(builtins.elem (baseNameOf path) ["backup" "update"]);
+                filter = path: _type: !(builtins.elem (baseNameOf path) ["backup" "dfm-deploy" "obsidiansync" "update"]);
             };
             recursive = true;
         };
