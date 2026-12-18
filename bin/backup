@@ -2,15 +2,15 @@
 
 has() { type -p "$1" > /dev/null; }
 
+
 if [ "$HOSTNAME" == "rex" ] ; then
     #if we are on the server we back up to the cloud.
-    BACKUP_DIRS=("$HOME" "/media/4tbRaid" "/etc" "/opt")
+    BACKUP_DIRS=("$HOME" "/media/4tbRaid" "/etc")
     SERVER_DIR=""
     PROTOCOL="rclone"
     SERVER="dropbox"
 else
     BACKUP_DIRS=("$HOME" "/etc")
-    # HOSTNAME="$(hostname)"
     SERVER_DIR="/media/4tbRaid/Backups/"
     PROTOCOL="sftp"
     SERVER="fritz@rex.lan"
@@ -38,8 +38,8 @@ else
 fi
 
 
+# First, dump package lists to a temp directory
 if has pacman || has yay || has apt ; then
-    # First, dump package lists to a temp directory
     TMP="$(mktemp -d ~/packages.XXXXXXXXXX)"
     trap 'rm -rvf "$TMP"' EXIT #Automatically clear this dir when we exit the script
     has pacman && printf "Dumping packages from pacman...\n" && pacman -Qe > "$TMP/pacman.list"
@@ -78,5 +78,7 @@ else
             | $ROOT_STRING tee /var/lib/prometheus/node-exporter/rex-dropbox.prom > /dev/null
     fi
 
+    #Cleanup Old backups after we're finished
+    $ROOT_STRING restic -r "$PROTOCOL:$SERVER:${SERVER_DIR}${HOSTNAME}" forget --prune --keep-within 30d --keep-monthly 12
 fi
 
