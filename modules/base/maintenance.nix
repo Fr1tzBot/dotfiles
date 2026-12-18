@@ -11,6 +11,18 @@ in {
     };
     services.fstrim.enable = bare_metal;
     services.fwupd.enable = bare_metal;
+
+    #Node Exporter for all machines to grafana on server
+    services.prometheus.exporters.node = {
+        enable = true;
+        port = 9100;
+        enabledCollectors = ["systemd" "processes"];
+        openFirewall = true;
+        # Home network only
+        firewallFilter = "-p tcp -m tcp -s 192.168.1.0/24 --dport 9100";
+    };
+
+    #Automatic Restic Backups to server
     services.restic.backups.rex = {
         repository = "sftp:fritz@rex.lan:/media/4tbRaid/Backups/${config.networking.hostName}";
         passwordFile = config.sops.secrets.restic_password.path;
