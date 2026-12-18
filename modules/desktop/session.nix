@@ -9,6 +9,7 @@
 
     programs.niri.enable = true;
     programs.niri.package = inputs.niri-git.packages.${pkgs.stdenv.hostPlatform.system}.niri;
+    programs.obs-studio.enable = true;
     systemd.user.services.niri.enableDefaultPath = false;
 
     environment.systemPackages = with pkgs; [
