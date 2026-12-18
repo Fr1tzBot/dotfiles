@@ -71,5 +71,12 @@ elif [ "$1" == "list" ] ; then
 else
     #Finally We do our backup
     $ROOT_STRING restic -r "$PROTOCOL:$SERVER:${SERVER_DIR}${HOSTNAME}" backup "${BACKUP_DIRS[@]}"
+    rc=$?
+    #Dump Rex Backup logs to prometheus
+    if [ $rc -eq 0 ] && [ "$HOSTNAME" == "rex" ]; then
+        printf '# TYPE rex_dropbox_backup_last_success_timestamp_seconds gauge\nrex_dropbox_backup_last_success_timestamp_seconds %s\n' "$(date +%s)" \
+            | $ROOT_STRING tee /var/lib/prometheus/node-exporter/rex-dropbox.prom > /dev/null
+    fi
+
 fi
 
