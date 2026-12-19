@@ -26,7 +26,7 @@
         # Kernel and m1n1 sources for modules/mesa, pinned by commit so `nix flake update` never moves them. Bump by
         # editing the commit, then `nix flake lock`, rebuild and check Touch ID.
         linux-aurora = {
-            url = "github:omacom/linux-aurora/ce3c5d3c95d223830edc7f722cccc726ec0f20d9"; # integration/aurora-7.3, 2026-11-20
+            url = "git+https://github.com/omacom/linux-aurora?rev=ce3c5d3c95d223830edc7f722cccc726ec0f20d9&shallow=1"; # integration/aurora-7.3, 2026-11-20
             flake = false;
         };
         m1n1-aurora = {

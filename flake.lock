@@ -143,16 +143,17 @@
       "locked": {
         "lastModified": 1795153777,
         "narHash": "sha256-M0RMZnYPRnkNzQcNRN99Iw30E220e7yxbzy80KT5ip4=",
-        "owner": "omacom",
-        "repo": "linux-aurora",
+        "ref": "refs/heads/integration/aurora-7.3",
         "rev": "ce3c5d3c95d223830edc7f722cccc726ec0f20d9",
-        "type": "github"
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/omacom/linux-aurora"
       },
       "original": {
-        "owner": "omacom",
-        "repo": "linux-aurora",
         "rev": "ce3c5d3c95d223830edc7f722cccc726ec0f20d9",
-        "type": "github"
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/omacom/linux-aurora"
       }
     },
     "luciole": {
