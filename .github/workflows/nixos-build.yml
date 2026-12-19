@@ -37,6 +37,16 @@ jobs:
 
             - uses: cachix/install-nix-action@v32
 
+            # Nix's fetcher cache: the git clones and tarball cache behind flake inputs and fetchGit (linux-aurora,
+            # smithay, ...). With it, an unchanged flake.lock evaluates without fetching from GitHub, so a GitHub rate
+            # limit or network blip can't fail the run. A new flake.lock starts from the last cache and fetches only
+            # what changed.
+            - uses: actions/cache@v6
+              with:
+                  path: ~/.cache/nix
+                  key: nix-fetch-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('flake.lock') }}
+                  restore-keys: nix-fetch-${{ runner.os }}-${{ runner.arch }}-
+
             # Pulls from fr1tzbot and noctalia. Pushing is done by .github/cachix-push.sh at the end of the job, because
             # the action's pushFilter does not stop a filtered path from being uploaded as part of another path's
             # closure (system-path uploaded google-chrome with it).
@@ -72,6 +82,16 @@ jobs:
             - uses: actions/checkout@v7
 
             - uses: cachix/install-nix-action@v32
+
+            # Nix's fetcher cache: the git clones and tarball cache behind flake inputs and fetchGit (linux-aurora,
+            # smithay, ...). With it, an unchanged flake.lock evaluates without fetching from GitHub, so a GitHub rate
+            # limit or network blip can't fail the run. A new flake.lock starts from the last cache and fetches only
+            # what changed.
+            - uses: actions/cache@v6
+              with:
+                  path: ~/.cache/nix
+                  key: nix-fetch-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('flake.lock') }}
+                  restore-keys: nix-fetch-${{ runner.os }}-${{ runner.arch }}-
 
             # Pulls from fr1tzbot and noctalia. Pushing is done by .github/cachix-push.sh at the end of the job, because
             # the action's pushFilter does not stop a filtered path from being uploaded as part of another path's
