@@ -17,10 +17,10 @@ in {
         enable = true;
         port = 9100;
         enabledCollectors = ["systemd" "processes"];
-        openFirewall = true;
-        # Home network only
-        firewallFilter = "-p tcp -m tcp -s 192.168.1.0/24 --dport 9100";
+        openFirewall = false;
     };
+    # Home network only
+    networking.firewall.extraCommands = ''iptables -A nixos-fw -p tcp -s 192.168.1.0/24 --dport 9100 -j nixos-fw-accept'';
 
     #Automatic Restic Backups to server
     services.restic.backups.rex = {
