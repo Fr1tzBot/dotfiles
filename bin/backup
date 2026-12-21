@@ -74,8 +74,7 @@ else
     rc=$?
     #Dump Rex Backup logs to prometheus
     if [ $rc -eq 0 ] && [ "$HOSTNAME" == "rex" ]; then
-        printf '# TYPE rex_dropbox_backup_last_success_timestamp_seconds gauge\nrex_dropbox_backup_last_success_timestamp_seconds %s\n' "$(date +%s)" \
-            | $ROOT_STRING tee /var/lib/prometheus/node-exporter/rex-dropbox.prom > /dev/null
+        printf '# TYPE rex_dropbox_backup_last_success_timestamp_seconds gauge\nrex_dropbox_backup_last_success_timestamp_seconds %s\n' "$(date +%s)" > /var/lib/prometheus/node-exporter/rex-dropbox.prom
     fi
 
     #Cleanup Old backups after we're finished
