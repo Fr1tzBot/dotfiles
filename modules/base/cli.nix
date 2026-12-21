@@ -18,7 +18,7 @@
         ripgrep
         tree
         unzip
-        (viu.overrideAttrs (old: {cargoBuildFeatures = ["icy_sixel"];}))
+        viu
         wget
     ];
 }
