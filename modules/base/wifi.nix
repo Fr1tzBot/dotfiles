@@ -96,13 +96,14 @@ in {
             }
         ];
 
-        sops.secrets = lib.genAttrs ["freakatronics_psk" "home_psk" "hotspot_psk" "eduroam_identity" "eduroam_password"] (_: {
+        sops.secrets = lib.genAttrs ["freakatronics_psk" "getawaybay_psk" "home_psk" "hotspot_psk" "eduroam_identity" "eduroam_password"] (_: {
             sopsFile = ../../secrets/wifi.yaml;
         });
 
         sops.templates."wifi.env" = {
             content = ''
                 FREAKATRONICS_PSK=${secret.freakatronics_psk}
+                GETAWAYBAY_PSK=${secret.getawaybay_psk}
                 HOME_PSK=${secret.home_psk}
                 HOTSPOT_PSK=${secret.hotspot_psk}
             '';
@@ -129,6 +130,26 @@ in {
                 ipv6 = {
                     method = "auto";
                     addr-gen-mode = "stable-privacy";
+                };
+            };
+            profiles.Getawaybay = {
+                connection = {
+                    id = "Getawaybay";
+                    type = "wifi";
+                };
+                wifi = {
+                    mode = "infrastructure";
+                    ssid = "Getawaybay";
+                };
+                wifi-security = {
+                    auth-alg = "open";
+                    key-mgmt = "wpa-psk";
+                    psk = "$GETAWAYBAY_PSK";
+                };
+                ipv4.method = "auto";
+                ipv6 = {
+                    method = "auto";
+                    addr-gen-mode = "default";
                 };
             };
             profiles.homesweethome = {
