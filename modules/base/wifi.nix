@@ -130,6 +130,27 @@ in {
                     addr-gen-mode = "stable-privacy";
                 };
             };
+            profiles.homesweethome = {
+                connection = {
+                    id = "homesweethome";
+                    type = "wifi";
+                    autoconnect = "true";
+                };
+                wifi = {
+                    hidden="true";
+                    mode = "infrastructure";
+                    ssid = "homesweethome";
+                };
+                wifi-security = {
+                    key-mgmt = "wpa-psk";
+                    psk = "$HOME_PSK";
+                };
+                ipv4.method = "auto";
+                ipv6 = {
+                    method = "auto";
+                    addr-gen-mode = "default";
+                };
+            };
             profiles.ISwearItWorkedYesterday = {
                 connection = {
                     id = "ISwearItWorkedYesterday";
