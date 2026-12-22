@@ -96,13 +96,14 @@ in {
             }
         ];
 
-        sops.secrets = lib.genAttrs ["freakatronics_psk" "hotspot_psk" "eduroam_identity" "eduroam_password"] (_: {
+        sops.secrets = lib.genAttrs ["freakatronics_psk" "home_psk" "hotspot_psk" "eduroam_identity" "eduroam_password"] (_: {
             sopsFile = ../../secrets/wifi.yaml;
         });
 
         sops.templates."wifi.env" = {
             content = ''
                 FREAKATRONICS_PSK=${secret.freakatronics_psk}
+                HOME_PSK=${secret.home_psk}
                 HOTSPOT_PSK=${secret.hotspot_psk}
             '';
             restartUnits = ["NetworkManager-ensure-profiles.service"];
@@ -137,7 +138,7 @@ in {
                     autoconnect = "true";
                 };
                 wifi = {
-                    hidden="true";
+                    hidden = "true";
                     mode = "infrastructure";
                     ssid = "homesweethome";
                 };
