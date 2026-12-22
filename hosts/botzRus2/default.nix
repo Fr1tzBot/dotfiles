@@ -20,5 +20,10 @@
         mode = "0400";
         path = "/home/fritz/.ssh/id_ed25519";
     };
+    home-manager.users.fritz = {
+        home.file.".ssh/id_ed25519.pub".source = ./id_ed25519.pub;
+        # Pair new devices here, not in the lan-mouse GUI: this file is read-only
+        xdg.configFile."lan-mouse/config.toml".source = ./lan-mouse.toml;
+    };
     system.stateVersion = "26.05"; # Don't mess with this alr bud
 }
