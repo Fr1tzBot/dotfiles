@@ -19,7 +19,7 @@ else
     SERVER="fritz@rex.lan"
 fi
 
-if [ -n "$TERMUX_VERSION" ] ; then
+if [ -n "$TERMUX_VERSION" ] || [ -d /data/data/com.termux ] ; then
     HOSTNAME="Termux"
 fi
 
