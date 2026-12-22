@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 
 has() { type -p "$1" > /dev/null; }
+TRIMMED_HOME=$(realpath -s "$HOME") #handle non-standard / suffixes
+DOTFILES="${DOTFILES:-$TRIMMED_HOME/Documents/dotfiles}"
+SOPS_FILE="$DOTFILES/secrets/common.yaml"
 
-
+# backup to cloud on rex
 if [ "$HOSTNAME" == "rex" ] ; then
     #if we are on the server we back up to the cloud.
     BACKUP_DIRS=("$HOME" "/media/4tbRaid" "/etc")
@@ -37,11 +40,29 @@ else
     ROOT_STRING=""
 fi
 
+# Setup cleanup to delete temp dirs
+cleanup() {
+    [ -n "$TMP" ] && rm -rvf "$TMP"
+    [ -n "$PW_DIR" ] && rm -rvf "$PW_DIR"
+}
+trap cleanup EXIT #Automatically clear this dir when we exit the script
+
+if has sops && [ -f "$SOPS_FILE" ] ; then
+    PW_DIR="$(mktemp -d "${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/backup.XXXXXXXXXX")"
+    if (umask 077 && sops -d --extract '["restic_password"]' "$SOPS_FILE" > "$PW_DIR/restic_password") ; then
+        RESTIC_PW=(--password-file "$PW_DIR/restic_password")
+        printf "\e[0;32mUsing restic password from %s.\n\033[0m" "$SOPS_FILE"
+    else
+        cleanup #called without $TMP being set to just remove $PW_DIR
+        printf "\e[0;33mCould not decrypt %s. restic will ask for the password.\n\033[0m" "$SOPS_FILE"
+    fi
+else
+    printf "\e[0;33mNo sops secrets found. restic will ask for the password.\n\033[0m"
+fi
 
 # First, dump package lists to a temp directory
 if has pacman || has yay || has apt ; then
     TMP="$(mktemp -d ~/packages.XXXXXXXXXX)"
-    trap 'rm -rvf "$TMP"' EXIT #Automatically clear this dir when we exit the script
     has pacman && printf "Dumping packages from pacman...\n" && pacman -Qe > "$TMP/pacman.list"
     has yay && printf "Dumping packages from yay...\n" && yay -Qe > "$TMP/yay.list"
     has apt && printf "Dumping packages from apt...\n" && apt list --installed > "$TMP/apt.list"
@@ -64,13 +85,17 @@ else
     exit 1
 fi
 
+#Restic runs as root for /etc access.
+RESTIC=(restic -r "$PROTOCOL:$SERVER:${SERVER_DIR}${HOSTNAME}" "${RESTIC_PW[@]}")
+[ -n "$ROOT_STRING" ] && RESTIC=("$ROOT_STRING" "${RESTIC[@]}")
+
 if [ "$1" == "init" ] ; then
-    restic -r "$PROTOCOL:$SERVER:${SERVER_DIR}${HOSTNAME}" init
+    "${RESTIC[@]}" init
 elif [ "$1" == "list" ] ; then
-    restic -r "$PROTOCOL:$SERVER:${SERVER_DIR}${HOSTNAME}" snapshots
+    "${RESTIC[@]}" snapshots
 else
     #Finally We do our backup
-    $ROOT_STRING restic -r "$PROTOCOL:$SERVER:${SERVER_DIR}${HOSTNAME}" backup "${BACKUP_DIRS[@]}"
+    "${RESTIC[@]}" backup "${BACKUP_DIRS[@]}"
     rc=$?
     #Dump Rex Backup logs to prometheus
     if [ $rc -eq 0 ] && [ "$HOSTNAME" == "rex" ]; then
@@ -78,6 +103,6 @@ else
     fi
 
     #Cleanup Old backups after we're finished
-    $ROOT_STRING restic -r "$PROTOCOL:$SERVER:${SERVER_DIR}${HOSTNAME}" forget --prune --keep-within 30d --keep-monthly 12
+    "${RESTIC[@]}" forget --prune --keep-within 30d --keep-monthly 12
 fi
 
