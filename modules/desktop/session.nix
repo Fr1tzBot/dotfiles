@@ -11,7 +11,11 @@
     # libinput 1.33.0 aborts the compositor (tp_tap_handle_state: `tp->tap.nfingers_down <= tp->nfingers_down`)
     # when a former palm goes back to hovering, e.g. on tap resume after dwt. Fixed upstream in 1.33.1
     # (libinput#1389, MR !1574). Only niri links libinput here, so patch its copy rather than rebuild the world;
-    # the version guard turns this into a no-op once nixpkgs ships 1.33.1.
+    # the version guard turns this into a no-op once nixpkgs ships 1.33.1, and the warning below says so.
+    warnings = lib.optional (pkgs.libinput.version != "1.33.0") ''
+        libinput is now ${pkgs.libinput.version}: the niri libinput tap-crash patch in
+        modules/desktop/session.nix no longer applies. Remove the programs.niri.package override.
+    '';
     programs.niri.package = inputs.niri-git.packages.${pkgs.stdenv.hostPlatform.system}.niri.override {
         libinput = pkgs.libinput.overrideAttrs (old: {
             patches =
