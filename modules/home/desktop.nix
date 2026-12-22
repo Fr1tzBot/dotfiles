@@ -23,6 +23,12 @@ in {
         };
     };
     home.file."Pictures/Background.jpg".source = ../../assets/Background.jpg;
+    # Replaces the xdg-user-dirs package: defaults match what it wrote, Projects included, and home-manager
+    # creates the folders on activation.
+    xdg.userDirs = {
+        enable = true;
+        createDirectories = true;
+    };
     services.remmina = {
         enable = true;
         systemdService.enable = false;
