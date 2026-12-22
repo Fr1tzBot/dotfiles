@@ -45,7 +45,6 @@ in {
         mpv
         obsidian
         picard
-        remmina
         webcord
         wl-clipboard-rs
     ];
