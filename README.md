@@ -60,6 +60,9 @@ the `update` script updates package managers and other tools for various systems
     - installs gui apps I use
     - pipewire for audio
     - sets up niri session with noctalia shell
+- #### obsidian-wiki
+    - packages the [obsidian-wiki](https://github.com/Ar9av/obsidian-wiki) CLI, which is not in nixpkgs
+    - not in any shared module: add `./modules/obsidian-wiki` to a host's modules in `flake.nix` to install it
 - ### mesa
     - several pinned aurora-silicon packages needed to make touchID work
     - to be packaged seperately later (see issue #19)
