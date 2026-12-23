@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # dfm-audit: list files and state on a NixOS host that the flake does not declare.
-# Usage: dfm audit [-h] [--no-color] [etc] [root] [home] [pkgs]
+# Usage: dfm audit [-h] [--no-color] [etc] [root] [users] [home] [pkgs]
 #   etc   files in /etc that are not links into /etc/static or the store
 #   root  stray entries in /bin, /lib, /usr, /opt, /srv
+#   users accounts the NixOS config does not declare, and /home folders no account owns
 #   home  dotfiles in $HOME, ~/.config and ~/.local not linked by home-manager, plus *.hm-bak leftovers
 #   pkgs  imperative nix profiles, channels and flatpaks
 # With no section names, every section runs. Run as root (doas ~/bin/dfm audit) to read root-only paths;
@@ -198,6 +199,26 @@ audit_root() {
     done
 }
 
+# Accounts the NixOS config does not declare (useradd, or mutableUsers leftovers), and /home folders that no
+# account owns any more (users removed from the config keep their home)
+audit_users() {
+    section_header "users and /home"
+    local declared_file=/var/lib/nixos/declarative-users declared=() name uid home dir
+    if [ -r "$declared_file" ] ; then
+        read -ra declared < "$declared_file"
+        while IFS=: read -r name _ uid _ _ home _ ; do
+            contains "$name" "${declared[@]}" || finding "user $name" "(uid $uid, home $home) not in the NixOS config"
+        done < <(getent passwd)
+    else
+        note_skipped "$declared_file (users declared by NixOS)"
+    fi
+    for dir in /home/* ; do
+        { [ -d "$dir" ] && ! [ -L "$dir" ] ; } || continue
+        getent passwd | cut -d: -f6 | grep -qxF "$dir" && continue
+        finding "$dir/" "(owner uid $(stat -c %u "$dir")) belongs to no account"
+    done
+}
+
 # ignored_below <rel dir>: some HOME_IGNORE pattern names a path inside this directory. Patterns may hold globs
 # at any depth (hicolor/*/apps), so the pattern's leading components are matched against the directory.
 ignored_below() {
@@ -326,13 +347,13 @@ sections=()
 while [ $# -gt 0 ] ; do
     case "$1" in
         -h|--help)
-            sed -n '2,13s/^# \{0,1\}//p' "$0"
+            sed -n '2,14s/^# \{0,1\}//p' "$0"
             exit 0
             ;;
         --no-color)
             SUPPORTS_COLOR=false
             ;;
-        etc|root|home|pkgs)
+        etc|root|users|home|pkgs)
             sections+=("$1")
             ;;
         *)
@@ -342,7 +363,7 @@ while [ $# -gt 0 ] ; do
     esac
     shift
 done
-[ ${#sections[@]} -eq 0 ] && sections=(etc root home pkgs)
+[ ${#sections[@]} -eq 0 ] && sections=(etc root users home pkgs)
 
 [ -e /etc/NIXOS ] || { printf "not a NixOS system\n" >&2 ; exit 1 ; }
 
