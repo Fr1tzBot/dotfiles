@@ -21,7 +21,7 @@ the `update` script updates package managers and other tools for various systems
     - `update` pulls the latest dotfiles from github
     - `deploy` deploys CLI configurations
     - `nixdeploy` deploys both CLI and desktop configurations on nixos
-    - `audit` lists files and state on a nixos host that the flake does not declare (`/etc`, stray root dirs, undeclared users and orphaned `/home` folders, home files not linked by home-manager, imperative nix profiles, channels and flatpaks). `dfm audit -h` for sections; run as `doas ~/bin/dfm audit` to include root-only paths (root's PATH has no `~/bin`)
+    - `audit` lists files and state on a nixos host that the flake does not declare (`/etc`, stray root dirs, undeclared users and orphaned `/home` folders, `/var/lib` state no service claims, iwd networks joined by hand, docker containers outside oci-containers, home files not linked by home-manager, imperative nix profiles, channels and flatpaks). `dfm audit -h` for sections; run as `doas ~/bin/dfm audit` to include root-only paths (root's PATH has no `~/bin`)
 - CLI Program Support:
     - bash - aliases, various cli scripts, and PATH management for brew
     - cava - color gradient configuration

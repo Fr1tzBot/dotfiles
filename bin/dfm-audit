@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # dfm-audit: list files and state on a NixOS host that the flake does not declare.
-# Usage: dfm audit [-h] [--no-color] [etc] [root] [users] [home] [pkgs]
+# Usage: dfm audit [-h] [--no-color] [etc] [root] [users] [var] [home] [pkgs]
 #   etc   files in /etc that are not links into /etc/static or the store
 #   root  stray entries in /bin, /lib, /usr, /opt, /srv
 #   users accounts the NixOS config does not declare, and /home folders no account owns
+#   var   /var/lib state no service in the config claims, iwd networks joined by hand, stray docker containers
 #   home  dotfiles in $HOME, ~/.config and ~/.local not linked by home-manager, plus *.hm-bak leftovers
 #   pkgs  imperative nix profiles, channels and flatpaks
 # With no section names, every section runs. Run as root (doas ~/bin/dfm audit) to read root-only paths;
@@ -34,6 +35,15 @@ ETC_IGNORE=(
 ROOT_ALLOW=(/usr/bin /usr/bin/env /usr/bin/sh /lib/firmware)
 # Whole subtrees NixOS or a module (asahi's vendor firmware) manages
 ROOT_ALLOW_TREE=(/lib/firmware/vendor)
+# /var/lib entries a declared service writes without claiming them (StateDirectory, tmpfiles or an account's
+# home). "glob:unit": declared while that unit exists, "-" for always. Paths below /var/lib, e.g. iwd/x.psk.
+VAR_CLAIMS=(
+    "nixos:-" "sops-nix:-" "logrotate.status:logrotate.service"
+    "NetworkManager:NetworkManager.service" "misc:NetworkManager.service" # misc holds dnsmasq.leases
+    "fwupd:fwupd.service" "noctalia-greeter:greetd.service" "docker:docker.service"
+    "apple-sep-*:apple-sep.service" "aurora-sep-*:apple-sep.service" # modules/mesa: SEP and Touch ID state
+    "iwd/eduroam.8021x:iwd-eduroam-provision.service" # modules/base/wifi.nix
+)
 HOME_IGNORE=(
     # caches, history, keys and trust stores
     .cache .local/state .local/share/Trash .local/share/recently-used.xbel
@@ -199,6 +209,68 @@ audit_root() {
     done
 }
 
+# /var/lib entries that no current service, tmpfiles rule or account claims: state left by services since removed
+# from the config (or installed by hand), networks joined by hand in iwd, and docker containers made outside
+# virtualisation.oci-containers.
+audit_var() {
+    section_header "/var/lib"
+    local units unit_text=() statedirs tmpdirs homes execs=() entry name claim pat unit how f app
+    units=$(systemctl list-unit-files --no-legend --no-pager 2> /dev/null | awk '{print $1}')
+    mapfile -t unit_text < <(find -L /etc/systemd/system /etc/systemd/user /run/current-system/sw/lib/systemd/system \
+        -maxdepth 1 -type f 2> /dev/null)
+    statedirs=$(cat "${unit_text[@]}" 2> /dev/null | sed -n 's/^StateDirectory=//p' | tr ' ' '\n' | sed 's/:.*//' | cut -d/ -f1)
+    tmpdirs=$(printf '%s\n' "${TMPFILES_PATHS[@]}" | sed -n 's|^/var/lib/\([^/]*\).*|\1|p')
+    homes=$(getent passwd | cut -d: -f6 | sed -n 's|^/var/lib/\([^/]*\).*|\1|p')
+    mapfile -t execs < <(cat "${unit_text[@]}" 2> /dev/null | sed -n 's/^Exec[A-Za-z]*=[-@!+:]*\(\/nix\/store\/[^ ]*\).*/\1/p' | sort -u)
+
+    # var_claimed <path under /var/lib>: a VAR_CLAIMS entry covers it and its unit exists
+    var_claimed() {
+        for claim in "${VAR_CLAIMS[@]}" ; do
+            pat=${claim%%:*} unit=${claim#*:}
+            # shellcheck disable=SC2053
+            [[ "$1" == $pat ]] || continue
+            [ "$unit" = - ] && return 0
+            grep -qxF "$unit" <<< "$units" && return 0
+        done
+        return 1
+    }
+
+    for entry in /var/lib/* ; do
+        name=${entry##*/}
+        grep -qxF "$name" <<< "$statedirs"$'\n'"$tmpdirs"$'\n'"$homes" && continue
+        var_claimed "$name" && continue
+        # unit files and the scripts they run that name the path
+        grep -qlF "/var/lib/$name" "${unit_text[@]}" 2> /dev/null && continue
+        [ ${#execs[@]} -gt 0 ] && grep -qIlF "/var/lib/$name" "${execs[@]}" 2> /dev/null && continue
+        how=$(stat -c '%U, changed %y' "$entry" | cut -d. -f1)
+        [[ "$how" == UNKNOWN,* ]] && how="uid $(stat -c %u "$entry"), no account${how#UNKNOWN}"
+        finding "$entry$([ -d "$entry" ] && echo /)" "($how) no service in the config claims it"
+    done
+
+    # networks joined by hand, only while iwd runs; an unclaimed /var/lib/iwd is already reported above
+    if [ -d /var/lib/iwd ] && grep -qxF iwd.service <<< "$units" ; then
+        if [ -r /var/lib/iwd ] && [ -x /var/lib/iwd ] ; then
+            for f in /var/lib/iwd/*.psk /var/lib/iwd/*.open /var/lib/iwd/*.8021x ; do
+                [ -e "$f" ] || continue
+                var_claimed "iwd/${f##*/}" || finding "$f" "iwd network joined by hand"
+            done
+        else
+            note_skipped /var/lib/iwd
+        fi
+    fi
+
+    if has docker ; then
+        if docker info > /dev/null 2>&1 ; then
+            while read -r name app ; do
+                grep -qxF "docker-$name.service" <<< "$units" && continue
+                finding "docker container $name" "($app) not from virtualisation.oci-containers"
+            done < <(docker ps -a --format '{{.Names}} {{.Image}}')
+        else
+            note_skipped "docker containers (daemon not reachable)"
+        fi
+    fi
+}
+
 # Accounts the NixOS config does not declare (useradd, or mutableUsers leftovers), and /home folders that no
 # account owns any more (users removed from the config keep their home)
 audit_users() {
@@ -347,13 +419,13 @@ sections=()
 while [ $# -gt 0 ] ; do
     case "$1" in
         -h|--help)
-            sed -n '2,14s/^# \{0,1\}//p' "$0"
+            sed -n '2,15s/^# \{0,1\}//p' "$0"
             exit 0
             ;;
         --no-color)
             SUPPORTS_COLOR=false
             ;;
-        etc|root|users|home|pkgs)
+        etc|root|users|var|home|pkgs)
             sections+=("$1")
             ;;
         *)
@@ -363,7 +435,7 @@ while [ $# -gt 0 ] ; do
     esac
     shift
 done
-[ ${#sections[@]} -eq 0 ] && sections=(etc root users home pkgs)
+[ ${#sections[@]} -eq 0 ] && sections=(etc root users var home pkgs)
 
 [ -e /etc/NIXOS ] || { printf "not a NixOS system\n" >&2 ; exit 1 ; }
 
