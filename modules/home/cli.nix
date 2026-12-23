@@ -33,15 +33,6 @@
             net_auto = false;
         };
     };
-    programs.gh = {
-        enable = true;
-        # .gitconfig is a plain file from the repo, so gh's credential helper has nowhere to go
-        gitCredentialHelper.enable = false;
-        settings = {
-            git_protocol = "https";
-            aliases.co = "pr checkout";
-        };
-    };
     services.tldr-update.period = "daily";
     systemd.user.services.nvim-pack-update = {
         Unit.Description = "Update Neovim plugins (vim.pack)";
