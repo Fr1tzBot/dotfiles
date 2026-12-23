@@ -59,6 +59,22 @@
     # The recipe takes no extra arguments, so its buildLinux call is wrapped. No config file is kept here: the config
     # follows nixpkgs and nixos-apple-silicon like linux-asahi's does; the source and the patch stay pinned.
     asahiPkgs = config.hardware.asahi.pkgs;
+
+    # The kernel's C objects go through ccache (programs.ccache's /var/cache/ccache, capped at 2 GB). Each patch change
+    # gives the kernel a new hash and nix rebuilds it whole, but the build dir is always /build, so nearly every object
+    # is a hit; Rust objects are not cached. Where the directory is not in the sandbox (CI, or before the first switch
+    # without `--option extra-sandbox-paths /var/cache/ccache`), ccache steps aside. `nix-ccache --show-stats` shows hits.
+    ccacheDir = config.programs.ccache.cacheDir;
+    kernelStdenv = asahiPkgs.ccacheStdenv.override {
+        extraConfig = ''
+            export CCACHE_DIR=${ccacheDir}
+            export CCACHE_MAXSIZE=2G
+            export CCACHE_COMPRESS=1
+            export CCACHE_SLOPPINESS=random_seed
+            export CCACHE_UMASK=007
+            [ -w "$CCACHE_DIR" ] || export CCACHE_DISABLE=1
+        '';
+    };
     auroraKernel =
         (asahiPkgs.linux-asahi.override {
             _kernelPatches =
@@ -94,6 +110,7 @@
                 asahiPkgs.buildLinux (args
                     // {
                         pname = "linux-aurora";
+                        stdenv = kernelStdenv;
                         src = auroraSrc;
                         version = kernelVersion;
                         modDirVersion = kernelVersion;
@@ -227,6 +244,7 @@ in {
     config = lib.mkIf cfg.enable {
         boot.kernelPackages = lib.mkForce (pkgs.linuxPackagesFor auroraKernel);
         boot.m1n1Package = m1n1Aurora;
+        programs.ccache.enable = true;
 
         # Aurora's Mesa knows the kernel's "aurora" GPU driver (stock Mesa only knows "asahi" and falls back to
         # software rendering). nixos-aurora pairs it with its own 7.3 kernel, the same UAPI generation as ours.
@@ -235,6 +253,7 @@ in {
         nix.settings = {
             extra-substituters = ["https://pkgs.aurorasilicon.org/nixos-aurora/cache"];
             extra-trusted-public-keys = [(lib.removeSuffix "\n" (builtins.readFile "${inputs.nixos-aurora}/keys/cache.pub"))];
+            extra-sandbox-paths = [ccacheDir];
         };
 
         # The driver has a DT alias: keep udev from loading it before /var/lib and the iBootSystemContainer partition
