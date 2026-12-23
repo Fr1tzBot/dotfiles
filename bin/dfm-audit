@@ -28,6 +28,8 @@ ETC_IGNORE=(
     /etc/.clean /etc/.updated /etc/.pwd.lock /etc/NIXOS /etc/static
     /etc/machine-id /etc/adjtime /etc/mtab /etc/resolv.conf
     /etc/passwd /etc/group /etc/shadow /etc/gshadow /etc/subuid /etc/subgid
+    # backups shadow-utils (passwd, useradd) writes next to them
+    /etc/passwd- /etc/group- /etc/shadow- /etc/gshadow- /etc/subuid- /etc/subgid-
     "/etc/ssh/ssh_host_*"
     /etc/kernel/entry-token
 )
@@ -175,6 +177,8 @@ audit_etc() {
         matches "$path" "${ETC_IGNORE[@]}" && continue
         contains "$rel" "${clean[@]}" && continue
         contains "$path" "${TMPFILES_PATHS[@]}" && continue
+        # Proxmox LXC (proxmoxLXC.manageNetwork = false): networkd config written by PVE from the container settings
+        [[ "$path" == /etc/systemd/network/* ]] && grep -qs "autoconfigured by PVE" "$path" && continue
         if [ -L "$path" ] ; then
             target=$(readlink "$path")
             [[ "$target" == /etc/static/* ]] && continue
