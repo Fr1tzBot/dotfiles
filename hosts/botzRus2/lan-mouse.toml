@@ -1,0 +1,8 @@
+[[clients]]
+hostname = "antilles"
+ips = []
+position = "left"
+activate_on_startup = true
+
+[authorized_fingerprints]
+"d4:14:72:f0:dd:9e:61:09:9f:bf:90:59:b3:22:ed:a4:3e:f0:ea:3a:71:c8:9c:bd:73:df:42:ef:a5:ac:20:73" = "antilles"

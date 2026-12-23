@@ -1,0 +1,349 @@
+#!/usr/bin/env bash
+# dfm-audit: list files and state on a NixOS host that the flake does not declare.
+# Usage: dfm audit [-h] [--no-color] [etc] [root] [home] [pkgs]
+#   etc   files in /etc that are not links into /etc/static or the store
+#   root  stray entries in /bin, /lib, /usr, /opt, /srv
+#   home  dotfiles in $HOME, ~/.config and ~/.local not linked by home-manager, plus *.hm-bak leftovers
+#   pkgs  imperative nix profiles, channels and flatpaks
+# With no section names, every section runs. Run as root (doas dfm audit) to read root-only paths;
+# $HOME then resolves to the invoking user's home.
+# Exit Codes:
+# 0 - nothing found
+# 1 - general error
+# 2 - non-declarative files or state found
+
+# Functions run through "audit_$s"; "~/..." strings are display text, not paths.
+# shellcheck disable=SC2329,SC2088
+
+has() { type -p "$1" > /dev/null; }
+
+SUPPORTS_COLOR=true
+[ -t 1 ] || SUPPORTS_COLOR=false
+
+# Paths that are state by nature, not configuration. Bash globs, matched against the whole path and as a
+# prefix of everything below it. Add to these instead of declaring things that cannot be declared.
+ETC_IGNORE=(
+    /etc/.clean /etc/.updated /etc/.pwd.lock /etc/NIXOS /etc/static
+    /etc/machine-id /etc/adjtime /etc/mtab /etc/resolv.conf
+    /etc/passwd /etc/group /etc/shadow /etc/gshadow /etc/subuid /etc/subgid
+    "/etc/ssh/ssh_host_*"
+    /etc/kernel/entry-token
+)
+# Exact paths NixOS creates under the root directories
+ROOT_ALLOW=(/usr/bin /usr/bin/env /usr/bin/sh /lib/firmware)
+# Whole subtrees NixOS or a module (asahi's vendor firmware) manages
+ROOT_ALLOW_TREE=(/lib/firmware/vendor)
+HOME_IGNORE=(
+    # caches, history, keys and trust stores
+    .cache .local/state .local/share/Trash .local/share/recently-used.xbel
+    .bash_history .python_history .node_repl_history .lesshst .viminfo .wget-hsts
+    .ssh/known_hosts .ssh/known_hosts.old
+    .config/sops/age .local/share/keyrings .local/share/pki
+    # gh saves both files on any change (login, config set), so neither can be a read-only link
+    .config/gh/hosts.yml .config/gh/config.yml
+    .config/dconf .config/pulse .local/share/gvfs-metadata .local/share/systemd .local/share/direnv
+    .claude .claude.json .nix-defexpr
+    # written by Noctalia's theme templates from the wallpaper; cava and btop create these on start
+    .config/niri/noctalia.kdl .config/gtk-3.0 .config/gtk-4.0 .config/noctalia/palettes
+    .config/luciole/colors.toml
+    .config/cava/shaders .config/cava/themes .config/btop/themes
+    # updated daily by nvim-pack-update, plugins it installs
+    .config/nvim/nvim-pack-lock.json .local/share/nvim
+    # app state: profiles, accounts, pairings, window and dialog state
+    .config/mozilla .config/WebCord .config/obsidian .config/GIMP .config/obs-studio
+    .config/PrusaSlicer .local/share/prusa-slicer .config/MusicBrainz
+    .config/kdeconnect .local/share/kpeople .local/share/kpeoplevcard
+    .config/remmina .local/share/remmina ".config/Moonlight Game Streaming Project"
+    .config/htop .config/lazygit .config/pavucontrol.ini .config/QtProject.conf
+    .local/share/meld ".local/share/user-places.xbel*"
+    .config/freerdp .config/lan-mouse/lan-mouse.pem
+    # luciole's own preferences (sorting, preview, sidebar), saved from its GUI
+    .config/luciole/settings.toml .config/luciole/.settings.toml.lock
+    # rewritten by claude-code on each run with its current store path
+    .local/share/applications/claude-code-url-handler.desktop .config/mimeapps.list
+)
+
+section_header() {
+    if $SUPPORTS_COLOR ; then
+        printf "\n\033[1;94m== %s ==\033[0m\n" "$1"
+    else
+        printf "\n== %s ==\n" "$1"
+    fi
+}
+
+FOUND=0
+# finding <path> [detail]
+finding() {
+    FOUND=$((FOUND + 1))
+    if [ -n "$2" ] ; then
+        if $SUPPORTS_COLOR ; then
+            printf "  \033[93m%s\033[0m  %s\n" "$1" "$2"
+        else
+            printf "  %s  %s\n" "$1" "$2"
+        fi
+    else
+        printf "  %s\n" "$1"
+    fi
+}
+
+SKIPPED=()
+note_skipped() { SKIPPED+=("$1"); }
+
+# matches <path> <pattern...>: path equals a pattern or lies below one
+matches() {
+    local path="$1" pat
+    shift
+    for pat in "$@" ; do
+        # shellcheck disable=SC2053
+        [[ "$path" == $pat || "$path" == $pat/* ]] && return 0
+    done
+    return 1
+}
+
+contains() {
+    local value="$1" item
+    shift
+    for item in "$@" ; do
+        [ "$item" = "$value" ] && return 0
+    done
+    return 1
+}
+
+in_store() { [[ "$1" == /nix/store/* ]]; }
+
+# Every file home-manager places is a link into its home-manager-files derivation
+HM_LINK='/nix/store/*-home-manager-files/*'
+# shellcheck disable=SC2053
+hm_link() { [[ "$1" == $HM_LINK ]]; }
+has_hm_links() { [ -n "$(find "$1" -xdev -lname "$HM_LINK" -print -quit 2> /dev/null)" ]; }
+
+count_files() { find "$1" -xdev \( -type f -o -type l \) -printf . 2> /dev/null | wc -c; }
+
+# Paths a systemd-tmpfiles rule creates are declared by the flake, even when they are not store links
+mapfile -t TMPFILES_PATHS < <(systemd-tmpfiles --cat-config 2> /dev/null | awk '!/^[[:space:]]*(#|$)/ {print $2}')
+
+# Run find, keeping its permission errors for the final report. It runs inside process substitutions
+# (subshells), so errors go through a file rather than the SKIPPED array.
+FIND_ERRORS=$(mktemp)
+trap 'rm -f "$FIND_ERRORS"' EXIT
+find_quiet() { find "$@" 2>> "$FIND_ERRORS"; }
+
+audit_etc() {
+    section_header "/etc"
+    local etc_root=/etc clean=() path rel target upper
+    # With system.etc.overlay, /etc is an overlay of the store image: only the upper layer is imperative.
+    if [ "$(findmnt -n -o FSTYPE /etc 2> /dev/null)" = "overlay" ] ; then
+        upper=$(findmnt -n -o OPTIONS /etc | tr ',' '\n' | sed -n 's/^upperdir=//p')
+        if [ -z "$upper" ] ; then
+            # system.etc.overlay.mutable = false: nothing in /etc can be written, so nothing is imperative
+            printf "  (immutable /etc overlay: nothing to check)\n"
+            return
+        elif [ -d "$upper" ] ; then
+            etc_root=$upper
+        else
+            note_skipped "/etc overlay upper layer $upper"
+            return
+        fi
+    fi
+    # Files NixOS copied into /etc (mode set) are listed in /etc/.clean
+    [ -r /etc/.clean ] && mapfile -t clean < /etc/.clean
+
+    while IFS= read -r -d '' path ; do
+        rel=${path#"$etc_root"/}
+        path=/etc/$rel
+        matches "$path" "${ETC_IGNORE[@]}" && continue
+        contains "$rel" "${clean[@]}" && continue
+        contains "$path" "${TMPFILES_PATHS[@]}" && continue
+        if [ -L "$path" ] ; then
+            target=$(readlink "$path")
+            [[ "$target" == /etc/static/* ]] && continue
+            in_store "$target" && continue
+            finding "$path" "-> $target"
+        else
+            finding "$path"
+        fi
+    done < <(find_quiet "$etc_root" -xdev -mindepth 1 \( -type f -o -type l \) -print0)
+}
+
+audit_root() {
+    section_header "root filesystem"
+    local dir path target pruned=()
+    for dir in /bin /lib /lib64 /usr /opt /srv ; do
+        [ -e "$dir" ] || continue
+        [ -L "$dir" ] && continue # /bin -> usr/bin is covered through /usr
+        while IFS= read -r -d '' path ; do
+            contains "$path" "${ROOT_ALLOW[@]}" "${TMPFILES_PATHS[@]}" && continue
+            matches "$path" "${ROOT_ALLOW_TREE[@]}" "${pruned[@]}" && continue
+            if [ -L "$path" ] ; then
+                target=$(readlink "$path")
+                in_store "$target" && continue
+                finding "$path" "-> $target"
+            elif [ -d "$path" ] ; then
+                # Report a stray directory once, with its size, instead of every file in it
+                finding "$path/" "($(count_files "$path") files)"
+                pruned+=("$path")
+            else
+                finding "$path"
+            fi
+        done < <(find_quiet "$dir" -xdev -mindepth 1 -print0)
+    done
+}
+
+# home_entry <path>: report path unless home-manager placed it. A directory holding home-manager links is
+# descended into, so stray files next to managed ones show up; any other directory is reported whole.
+ignored_below() {
+    local pat
+    for pat in "${HOME_IGNORE[@]}" ; do
+        [[ "$pat" == "$1"/* ]] && return 0
+    done
+    return 1
+}
+
+home_entry() {
+    local path="$1" rel target child
+    rel=${path#"$TARGET_HOME"/}
+    matches "$rel" "${HOME_IGNORE[@]}" && return
+    if [ -L "$path" ] ; then
+        target=$(readlink "$path")
+        hm_link "$target" && return
+        # sops-nix secrets placed with a path = option
+        [[ "$target" == /run/secrets/* ]] && return
+        finding "~/$rel" "-> $target"
+    elif [ -d "$path" ] ; then
+        # Also descend where an ignored path lies below, so its siblings are still checked one by one
+        if has_hm_links "$path" || ignored_below "$rel" ; then
+            for child in "$path"/* "$path"/.* ; do
+                [ -e "$child" ] || [ -L "$child" ] || continue
+                case "${child##*/}" in .|..) continue ;; esac
+                home_entry "$child"
+            done
+        else
+            finding "~/$rel/" "($(count_files "$path") files)"
+        fi
+    else
+        finding "~/$rel"
+    fi
+}
+
+audit_home() {
+    section_header "home ($TARGET_HOME)"
+    local path
+    # $HOME itself: hidden entries only, the rest is user data. .config, .local and the dirs under .local
+    # (share, bin, lib, ...) get their own pass, so a single home-manager link in one of them does not
+    # decide whether everything else is listed whole.
+    for path in "$TARGET_HOME"/.* ; do
+        case "${path##*/}" in .|..|.config|.local) continue ;; esac
+        home_entry "$path"
+    done
+    local local_dirs=() entry
+    for entry in "$TARGET_HOME"/.local/* "$TARGET_HOME"/.local/.* ; do
+        case "${entry##*/}" in .|..) continue ;; esac
+        if [ -d "$entry" ] && ! [ -L "$entry" ] ; then
+            matches "${entry#"$TARGET_HOME"/}" "${HOME_IGNORE[@]}" || local_dirs+=("$entry")
+        elif [ -e "$entry" ] || [ -L "$entry" ] ; then
+            home_entry "$entry" # a file or link directly in .local
+        fi
+    done
+    for path in "$TARGET_HOME/.config" "${local_dirs[@]}" ; do
+        [ -d "$path" ] || continue
+        local child
+        for child in "$path"/* "$path"/.* ; do
+            [ -e "$child" ] || [ -L "$child" ] || continue
+            case "${child##*/}" in .|..) continue ;; esac
+            home_entry "$child"
+        done
+    done
+
+    section_header "home-manager backups (*.hm-bak)"
+    while IFS= read -r -d '' path ; do
+        finding "~/${path#"$TARGET_HOME"/}" "replaced by home-manager: merge into the repo, then delete"
+    done < <(find_quiet "$TARGET_HOME" -xdev -path "$TARGET_HOME/.cache" -prune -o -name '*.hm-bak' -print0)
+}
+
+# profile_contents <profile link>: names of the store paths the profile references
+profile_contents() {
+    nix-store -q --references "$(readlink -f "$1")" 2> /dev/null \
+        | sed 's|^/nix/store/[a-z0-9]*-||' | grep -v -e '^user-environment' -e '^env-manifest' | tr '\n' ' '
+}
+
+audit_pkgs() {
+    section_header "imperative nix profiles and channels"
+    local p seen=() real contents
+    local profiles=(
+        "$TARGET_HOME/.nix-profile"
+        "$TARGET_HOME/.local/state/nix/profiles/profile"
+        "$TARGET_HOME/.local/state/nix/profiles/channels"
+        /root/.nix-profile
+        /nix/var/nix/profiles/per-user/*/profile
+        /nix/var/nix/profiles/per-user/*/channels
+        /nix/var/nix/profiles/default
+    )
+    for p in "${profiles[@]}" ; do
+        [ -e "$p" ] || continue
+        real=$(readlink -f "$p")
+        contains "$real" "${seen[@]}" && continue
+        seen+=("$real")
+        contents=$(profile_contents "$p")
+        # nix creates empty profiles on first use; only ones holding packages or channels matter
+        [ -n "${contents// /}" ] && finding "$p" "$contents"
+    done
+    for p in "$TARGET_HOME/.nix-channels" /root/.nix-channels ; do
+        if [ -r "$p" ] ; then
+            [ -s "$p" ] && finding "$p" "$(tr '\n' ' ' < "$p")"
+        elif [[ "$p" == /root/* ]] && ! [ -x /root ] ; then
+            note_skipped "$p"
+        fi
+    done
+
+    if has flatpak ; then
+        section_header "flatpak"
+        local app
+        while IFS= read -r app ; do
+            [ -n "$app" ] && finding "$app"
+        done < <(flatpak list --app --columns=application 2> /dev/null)
+    fi
+}
+
+sections=()
+while [ $# -gt 0 ] ; do
+    case "$1" in
+        -h|--help)
+            sed -n '2,13s/^# \{0,1\}//p' "$0"
+            exit 0
+            ;;
+        --no-color)
+            SUPPORTS_COLOR=false
+            ;;
+        etc|root|home|pkgs)
+            sections+=("$1")
+            ;;
+        *)
+            printf "unknown argument: %s\n" "$1" >&2
+            exit 1
+            ;;
+    esac
+    shift
+done
+[ ${#sections[@]} -eq 0 ] && sections=(etc root home pkgs)
+
+[ -e /etc/NIXOS ] || { printf "not a NixOS system\n" >&2 ; exit 1 ; }
+
+TARGET_HOME=$HOME
+if [ $EUID -eq 0 ] ; then
+    invoker=${DOAS_USER:-$SUDO_USER}
+    [ -n "$invoker" ] && TARGET_HOME=$(getent passwd "$invoker" | cut -d: -f6)
+fi
+
+for s in "${sections[@]}" ; do
+    "audit_$s"
+done
+
+mapfile -t -O "${#SKIPPED[@]}" SKIPPED < <(sed -n "s/^find: .\(.*\).: Permission denied$/\1/p" "$FIND_ERRORS")
+if [ ${#SKIPPED[@]} -gt 0 ] ; then
+    section_header "not readable (run as root to include)"
+    printf "  %s\n" "${SKIPPED[@]}" | sort -u
+fi
+
+printf "\n%d non-declarative item(s) found.\n" "$FOUND"
+[ "$FOUND" -gt 0 ] && exit 2
+exit 0
