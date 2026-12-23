@@ -5,7 +5,7 @@
 #   root  stray entries in /bin, /lib, /usr, /opt, /srv
 #   home  dotfiles in $HOME, ~/.config and ~/.local not linked by home-manager, plus *.hm-bak leftovers
 #   pkgs  imperative nix profiles, channels and flatpaks
-# With no section names, every section runs. Run as root (doas dfm audit) to read root-only paths;
+# With no section names, every section runs. Run as root (doas ~/bin/dfm audit) to read root-only paths;
 # $HOME then resolves to the invoking user's home.
 # Exit Codes:
 # 0 - nothing found

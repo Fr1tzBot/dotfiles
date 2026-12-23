@@ -9,8 +9,11 @@ fi
 SUBCOMMAND="dfm-$1"
 shift
 
-# Check if the corresponding Git subcommand exists in the PATH
-if command -v "$SUBCOMMAND" &> /dev/null; then
+# Look next to dfm first, so `doas ~/bin/dfm audit` works when ~/bin is not on root's PATH; then search PATH
+SELF_DIR=$(dirname "$0")
+if [ -x "$SELF_DIR/$SUBCOMMAND" ] && [ ! -d "$SELF_DIR/$SUBCOMMAND" ]; then
+    exec "$SELF_DIR/$SUBCOMMAND" "$@"
+elif command -v "$SUBCOMMAND" &> /dev/null; then
     exec "$SUBCOMMAND" "$@"
 else
     echo "Error: $SUBCOMMAND not found"
