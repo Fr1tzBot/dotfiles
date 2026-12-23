@@ -59,6 +59,15 @@ HOME_IGNORE=(
     .config/freerdp .config/lan-mouse/lan-mouse.pem
     # luciole's own preferences (sorting, preview, sidebar), saved from its GUI
     .config/luciole/settings.toml .config/luciole/.settings.toml.lock
+    .config/google-chrome .config/spotify
+    # obsidian-wiki setup rewrites its config with the install path and version on every upgrade
+    .config/obsidian-wiki
+    # Chrome web apps (PWAs): launchers, icons and menu entries Chrome writes through xdg-utils
+    ".local/share/applications/chrome-*" ".local/share/icons/hicolor/*/apps/chrome-*"
+    .local/share/desktop-directories/chrome-apps.directory
+    .config/menus/applications-merged/user-chrome-apps.menu
+    .config/menus/applications-merged/xdg-desktop-menu-dummy.menu
+    .local/share/applications/mimeapps.list
     # rewritten by claude-code on each run with its current store path
     .local/share/applications/claude-code-url-handler.desktop .config/mimeapps.list
 )
@@ -189,20 +198,29 @@ audit_root() {
     done
 }
 
-# home_entry <path>: report path unless home-manager placed it. A directory holding home-manager links is
-# descended into, so stray files next to managed ones show up; any other directory is reported whole.
+# ignored_below <rel dir>: some HOME_IGNORE pattern names a path inside this directory. Patterns may hold globs
+# at any depth (hicolor/*/apps), so the pattern's leading components are matched against the directory.
 ignored_below() {
-    local pat
+    local rel="$1" pat depth parts prefix
+    IFS=/ read -ra parts <<< "$rel"
+    depth=${#parts[@]}
     for pat in "${HOME_IGNORE[@]}" ; do
-        [[ "$pat" == "$1"/* ]] && return 0
+        IFS=/ read -ra parts <<< "$pat"
+        [ "${#parts[@]}" -gt "$depth" ] || continue
+        prefix=$(IFS=/ ; echo "${parts[*]:0:depth}")
+        # shellcheck disable=SC2053
+        [[ "$rel" == $prefix ]] && return 0
     done
     return 1
 }
 
+# home_entry <path>: report path unless home-manager placed it. A directory holding home-manager links is
+# descended into, so stray files next to managed ones show up; any other directory is reported whole.
 home_entry() {
     local path="$1" rel target child
     rel=${path#"$TARGET_HOME"/}
     matches "$rel" "${HOME_IGNORE[@]}" && return
+    [[ "$rel" == *.hm-bak ]] && return # listed in their own section
     if [ -L "$path" ] ; then
         target=$(readlink "$path")
         hm_link "$target" && return
