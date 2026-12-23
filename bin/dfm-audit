@@ -38,12 +38,15 @@ HOME_IGNORE=(
     .cache .local/state .local/share/Trash .local/share/recently-used.xbel
     .bash_history .python_history .node_repl_history .lesshst .viminfo .wget-hsts
     .ssh/known_hosts .ssh/known_hosts.old
-    .config/sops/age .config/gh/hosts.yml .local/share/keyrings .local/share/pki
+    .config/sops/age .local/share/keyrings .local/share/pki
+    # gh saves both files on any change (login, config set), so neither can be a read-only link
+    .config/gh/hosts.yml .config/gh/config.yml
     .config/dconf .config/pulse .local/share/gvfs-metadata .local/share/systemd .local/share/direnv
     .claude .claude.json .nix-defexpr
-    # written by Noctalia's theme templates from the wallpaper, and by cava on first run
-    .config/niri/noctalia.kdl .config/gtk-3.0 .config/gtk-4.0 .config/noctalia/palettes .config/luciole
-    .config/cava/shaders .config/cava/themes
+    # written by Noctalia's theme templates from the wallpaper; cava and btop create these on start
+    .config/niri/noctalia.kdl .config/gtk-3.0 .config/gtk-4.0 .config/noctalia/palettes
+    .config/luciole/colors.toml
+    .config/cava/shaders .config/cava/themes .config/btop/themes
     # updated daily by nvim-pack-update, plugins it installs
     .config/nvim/nvim-pack-lock.json .local/share/nvim
     # app state: profiles, accounts, pairings, window and dialog state
@@ -54,6 +57,8 @@ HOME_IGNORE=(
     .config/htop .config/lazygit .config/pavucontrol.ini .config/QtProject.conf
     .local/share/meld ".local/share/user-places.xbel*"
     .config/freerdp .config/lan-mouse/lan-mouse.pem
+    # luciole's own preferences (sorting, preview, sidebar), saved from its GUI
+    .config/luciole/settings.toml .config/luciole/.settings.toml.lock
     # rewritten by claude-code on each run with its current store path
     .local/share/applications/claude-code-url-handler.desktop .config/mimeapps.list
 )
@@ -129,10 +134,14 @@ audit_etc() {
     # With system.etc.overlay, /etc is an overlay of the store image: only the upper layer is imperative.
     if [ "$(findmnt -n -o FSTYPE /etc 2> /dev/null)" = "overlay" ] ; then
         upper=$(findmnt -n -o OPTIONS /etc | tr ',' '\n' | sed -n 's/^upperdir=//p')
-        if [ -n "$upper" ] && [ -d "$upper" ] ; then
+        if [ -z "$upper" ] ; then
+            # system.etc.overlay.mutable = false: nothing in /etc can be written, so nothing is imperative
+            printf "  (immutable /etc overlay: nothing to check)\n"
+            return
+        elif [ -d "$upper" ] ; then
             etc_root=$upper
         else
-            note_skipped "/etc (overlay upper layer not found)"
+            note_skipped "/etc overlay upper layer $upper"
             return
         fi
     fi
@@ -219,13 +228,23 @@ home_entry() {
 audit_home() {
     section_header "home ($TARGET_HOME)"
     local path
-    # $HOME itself: hidden entries only, the rest is user data. .config and .local get their own pass, so
-    # a single home-manager link in them does not decide whether everything else is listed whole.
+    # $HOME itself: hidden entries only, the rest is user data. .config, .local and the dirs under .local
+    # (share, bin, lib, ...) get their own pass, so a single home-manager link in one of them does not
+    # decide whether everything else is listed whole.
     for path in "$TARGET_HOME"/.* ; do
         case "${path##*/}" in .|..|.config|.local) continue ;; esac
         home_entry "$path"
     done
-    for path in "$TARGET_HOME/.config" "$TARGET_HOME/.local/share" "$TARGET_HOME/.local/bin" ; do
+    local local_dirs=() entry
+    for entry in "$TARGET_HOME"/.local/* "$TARGET_HOME"/.local/.* ; do
+        case "${entry##*/}" in .|..) continue ;; esac
+        if [ -d "$entry" ] && ! [ -L "$entry" ] ; then
+            matches "${entry#"$TARGET_HOME"/}" "${HOME_IGNORE[@]}" || local_dirs+=("$entry")
+        elif [ -e "$entry" ] || [ -L "$entry" ] ; then
+            home_entry "$entry" # a file or link directly in .local
+        fi
+    done
+    for path in "$TARGET_HOME/.config" "${local_dirs[@]}" ; do
         [ -d "$path" ] || continue
         local child
         for child in "$path"/* "$path"/.* ; do
