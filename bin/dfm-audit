@@ -53,6 +53,7 @@ HOME_IGNORE=(
     # gh saves both files on any change (login, config set), so neither can be a read-only link
     .config/gh/hosts.yml .config/gh/config.yml
     .config/dconf .config/pulse .local/share/gvfs-metadata .local/share/systemd .local/share/direnv
+    .local/share/flatpak/db # xdg-desktop-portal permission store, kept there even without flatpak
     .claude .claude.json .nix-defexpr
     # written by Noctalia's theme templates from the wallpaper; cava and btop create these on start
     .config/niri/noctalia.kdl .config/gtk-3.0 .config/gtk-4.0 .config/noctalia/palettes
@@ -247,12 +248,30 @@ audit_var() {
         finding "$entry$([ -d "$entry" ] && echo /)" "($how) no service in the config claims it"
     done
 
-    # networks joined by hand, only while iwd runs; an unclaimed /var/lib/iwd is already reported above
+    # networks joined by hand, only while iwd runs; an unclaimed /var/lib/iwd is already reported above. With
+    # NetworkManager's iwd backend, NM copies each wifi profile into iwd's folder, so a network file whose SSID
+    # belongs to a declared profile (ensureProfiles, in /run/NetworkManager) is declared too.
     if [ -d /var/lib/iwd ] && grep -qxF iwd.service <<< "$units" ; then
         if [ -r /var/lib/iwd ] && [ -x /var/lib/iwd ] ; then
+            local nm_files=() ssid iwd_names=()
+            for f in /run/NetworkManager/system-connections/*.nmconnection ; do
+                [ -r "$f" ] && nm_files+=("$f")
+            done
+            if [ ${#nm_files[@]} -gt 0 ] ; then
+                while IFS= read -r ssid ; do
+                    # iwd names a network file after the SSID if it is plain text, otherwise "=" and its hex bytes
+                    if [[ "$ssid" =~ ^[A-Za-z0-9_\ -]+$ ]] ; then
+                        iwd_names+=("$ssid")
+                    else
+                        iwd_names+=("=$(printf '%s' "$ssid" | od -An -tx1 | tr -d ' \n')")
+                    fi
+                done < <(sed -n 's/^ssid=//p' "${nm_files[@]}")
+            fi
             for f in /var/lib/iwd/*.psk /var/lib/iwd/*.open /var/lib/iwd/*.8021x ; do
                 [ -e "$f" ] || continue
-                var_claimed "iwd/${f##*/}" || finding "$f" "iwd network joined by hand"
+                name=${f##*/}
+                contains "${name%.*}" "${iwd_names[@]}" && continue
+                var_claimed "iwd/$name" || finding "$f" "iwd network joined by hand"
             done
         else
             note_skipped /var/lib/iwd
@@ -379,16 +398,17 @@ profile_contents() {
 
 audit_pkgs() {
     section_header "imperative nix profiles and channels"
-    local p seen=() real contents
+    local p seen=() real contents channels_off=false
+    # nix.channel.enable = false removes nix-channel from the system path
+    [ -e /run/current-system/sw/bin/nix-channel ] || channels_off=true
     local profiles=(
         "$TARGET_HOME/.nix-profile"
         "$TARGET_HOME/.local/state/nix/profiles/profile"
-        "$TARGET_HOME/.local/state/nix/profiles/channels"
         /root/.nix-profile
         /nix/var/nix/profiles/per-user/*/profile
-        /nix/var/nix/profiles/per-user/*/channels
         /nix/var/nix/profiles/default
     )
+    $channels_off || profiles+=("$TARGET_HOME/.local/state/nix/profiles/channels" /nix/var/nix/profiles/per-user/*/channels)
     for p in "${profiles[@]}" ; do
         [ -e "$p" ] || continue
         real=$(readlink -f "$p")
@@ -398,7 +418,21 @@ audit_pkgs() {
         # nix creates empty profiles on first use; only ones holding packages or channels matter
         [ -n "${contents// /}" ] && finding "$p" "$contents"
     done
-    for p in "$TARGET_HOME/.nix-channels" /root/.nix-channels ; do
+    # With channels disabled, NixOS warns at every switch about any channel link left, empty or not, and Nix may
+    # still read them when NIX_PATH is unset (NixOS/nix#9574)
+    if $channels_off ; then
+        for p in "$TARGET_HOME/.nix-defexpr" "$TARGET_HOME/.local/state/nix/profiles/channels"* \
+            /root/.nix-defexpr /nix/var/nix/profiles/per-user/*/channels* \
+            "$TARGET_HOME/.nix-channels" /root/.nix-channels ; do
+            if [ -e "$p" ] || [ -L "$p" ] ; then
+                finding "$p" "channel leftover, but channels are disabled (nix.channel.enable = false)"
+            elif [[ "$p" == /root/* ]] && ! [ -x /root ] ; then
+                note_skipped "$p"
+            fi
+        done
+    fi
+    # while channels are enabled, only report ones that are actually subscribed
+    $channels_off || for p in "$TARGET_HOME/.nix-channels" /root/.nix-channels ; do
         if [ -r "$p" ] ; then
             [ -s "$p" ] && finding "$p" "$(tr '\n' ' ' < "$p")"
         elif [[ "$p" == /root/* ]] && ! [ -x /root ] ; then
