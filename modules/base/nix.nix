@@ -10,6 +10,8 @@
         text = builtins.readFile ../../.github/cachix-push.sh;
     };
 in {
+    # Flake-only: <nixpkgs> resolves through the flake registry (nixpkgs.flake.setNixPath), so drop channels
+    nix.channel.enable = false;
     nix.gc = {
         automatic = true;
         dates = "weekly";

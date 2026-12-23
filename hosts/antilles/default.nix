@@ -41,6 +41,11 @@
         mode = "0400";
         path = "/home/fritz/.ssh/id_ed25519";
     };
+    home-manager.users.fritz = {
+        home.file.".ssh/id_ed25519.pub".source = ./id_ed25519.pub;
+        # Pair new devices here, not in the lan-mouse GUI: this file is read-only
+        xdg.configFile."lan-mouse/config.toml".source = ./lan-mouse.toml;
+    };
 
     # Offload builds (e.g. git niri) to jesse. Key is root-only; nix-daemon reads it.
     sops.secrets.nix_builder_ssh_key = {};

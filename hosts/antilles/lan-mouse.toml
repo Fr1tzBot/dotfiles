@@ -1,0 +1,8 @@
+[[clients]]
+hostname = "botzRus2"
+ips = []
+position = "right"
+activate_on_startup = true
+
+[authorized_fingerprints]
+"f0:77:28:50:16:6f:02:94:3f:72:39:40:e1:16:43:97:61:f1:72:6a:37:87:5c:f4:5f:b1:60:c5:bf:c1:e3:ea" = "botzRus2"

@@ -51,6 +51,7 @@
                     ./modules/home
                     ./modules/dev.nix
                     ./modules/desktop
+                    ./modules/obsidian-wiki
                 ];
             };
             # Main Laptop
