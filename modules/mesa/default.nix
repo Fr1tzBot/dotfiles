@@ -60,7 +60,7 @@
     # follows nixpkgs and nixos-apple-silicon like linux-asahi's does; the source and the patch stay pinned.
     asahiPkgs = config.hardware.asahi.pkgs;
 
-    # The kernel's C objects go through ccache (programs.ccache's /var/cache/ccache, capped at 2 GB). Each patch change
+    # The kernel's C objects go through ccache (programs.ccache's /var/cache/ccache, capped at 4 GB). Each patch change
     # gives the kernel a new hash and nix rebuilds it whole, but the build dir is always /build, so nearly every object
     # is a hit; Rust objects are not cached. Where the directory is not in the sandbox (CI, or before the first switch
     # without `--option extra-sandbox-paths /var/cache/ccache`), ccache steps aside. `nix-ccache --show-stats` shows hits.
@@ -68,7 +68,7 @@
     kernelStdenv = asahiPkgs.ccacheStdenv.override {
         extraConfig = ''
             export CCACHE_DIR=${ccacheDir}
-            export CCACHE_MAXSIZE=2G
+            export CCACHE_MAXSIZE=4G
             export CCACHE_COMPRESS=1
             export CCACHE_SLOPPINESS=random_seed
             export CCACHE_UMASK=007
