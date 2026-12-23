@@ -11,10 +11,11 @@
 # would not load and the driver would be free to provision a new one.
 #
 # Pieces:
-#  1. Kernel: omacom/linux-aurora integration/aurora-7.3 with two patches: 0001-apple-sep-t8103-key-store-v5.patch
-#     (`key_store_v5=1`: this Mac's identity keybag is variant 5, the T8103 profile assumes the 13.5 key store) and
-#     0002-drm-asahi-report-asahi-driver-name.patch (stock Mesa only knows the GPU as "asahi", not "aurora"). Its
+#  1. Kernel: omacom/linux-aurora integration/aurora-7.3 with one patch, 0001-apple-sep-t8103-key-store-v5.patch
+#     (`key_store_v5=1`: this Mac's identity keybag is variant 5, the T8103 profile assumes the 13.5 key store). Its
 #     DTBs (SEP and Mesa nodes) go into boot.bin. Config: generated, as for linux-asahi (see auroraKernel below).
+#     The kernel names its GPU driver "aurora", which stock Mesa does not know, so Mesa is Aurora's (nixos-aurora's
+#     `mesa`, from Aurora's binary cache) rather than nixpkgs'.
 #  2. m1n1: Aurora's fork, unpatched. It forwards /chosen/apfs-preboot-uuid, the SEP's OS identity; without it the
 #     master catacomb save/load fails 0x6 (mesa-vault "Why does the master SAVE_CATACOMB fail in Linux").
 #  3. apple_sep is loaded by apple-sep.service, once: after the iBootSystemContainer partition exists and only when the
@@ -84,11 +85,6 @@
                             SCHED_CLASS_EXT = lib.mkForce unset; # needs BTF
                             NET_SCH_BPF = lib.mkForce unset; # needs BTF
                         };
-                    }
-                    {
-                        # stock Mesa only drives a DRM device named "asahi"; Aurora 7.3 calls it "aurora"
-                        name = "drm/asahi: report the driver as asahi 0.0.0";
-                        patch = ./patches/0002-drm-asahi-report-asahi-driver-name.patch;
                     }
                 ];
         })
@@ -231,6 +227,15 @@ in {
     config = lib.mkIf cfg.enable {
         boot.kernelPackages = lib.mkForce (pkgs.linuxPackagesFor auroraKernel);
         boot.m1n1Package = m1n1Aurora;
+
+        # Aurora's Mesa knows the kernel's "aurora" GPU driver (stock Mesa only knows "asahi" and falls back to
+        # software rendering). nixos-aurora pairs it with its own 7.3 kernel, the same UAPI generation as ours.
+        # Its build is in Aurora's cache, signed with the key the nixos-aurora input ships.
+        hardware.graphics.package = aurora.mesa;
+        nix.settings = {
+            extra-substituters = ["https://pkgs.aurorasilicon.org/nixos-aurora/cache"];
+            extra-trusted-public-keys = [(lib.removeSuffix "\n" (builtins.readFile "${inputs.nixos-aurora}/keys/cache.pub"))];
+        };
 
         # The driver has a DT alias: keep udev from loading it before /var/lib and the iBootSystemContainer partition
         # are there (it attaches to the enclave once per boot). apple-sep.service loads it by name, which a blacklist
