@@ -45,6 +45,7 @@ in {
         mpv
         obsidian
         picard
+        prismlauncher
         webcord
         wl-clipboard-rs
     ];

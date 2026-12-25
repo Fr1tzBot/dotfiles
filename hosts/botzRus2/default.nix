@@ -1,9 +1,15 @@
-{pkgs, ...}: {
+{
+    lib,
+    pkgs,
+    ...
+}: {
     imports = [
         ./asahi.nix
         ./hardware-configuration.nix
     ];
     mesa.auroraTouchId.enable = true;
+    # The ESP is 499 MB and each Aurora entry (63 MB kernel + 26 MB initrd) fills it at 5 entries
+    boot.loader.systemd-boot.configurationLimit = lib.mkForce 3;
     networking.hostName = "botzRus2";
     networking.firewall.interfaces.tailscale0.allowedTCPPorts = [9100];
     environment.systemPackages = [pkgs.prusa-slicer];
