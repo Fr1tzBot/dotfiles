@@ -10,11 +10,6 @@
 
         luciole.url = "github:noctalia-dev/luciole/cachix";
 
-        niri-git = {
-            url = "github:niri-wm/niri";
-            inputs.nixpkgs.follows = "nixpkgs";
-        };
-
         aurora.url = "github:aurora-silicon/nixos-aurora";
     };
 
