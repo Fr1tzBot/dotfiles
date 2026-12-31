@@ -34,7 +34,6 @@ the `update` script updates package managers and other tools for various systems
     - standard desktop config
     - +widevine DRM configuration
     - +nixos-asahi-silicon base
-    - +mesa module
 - huyang - standard desktop config + octoprint server
 - jesse - LXC base config, standard cli config plus aarch64 support
 - kickback - LXC base config, standard cli config plus docker
@@ -63,6 +62,3 @@ the `update` script updates package managers and other tools for various systems
 - #### obsidian-wiki
     - packages the [obsidian-wiki](https://github.com/Ar9av/obsidian-wiki) CLI, which is not in nixpkgs
     - not in any shared module: add `./modules/obsidian-wiki` to a host's modules in `flake.nix` to install it
-- ### mesa
-    - several pinned aurora-silicon packages needed to make touchID work
-    - to be packaged seperately later (see issue #19)
