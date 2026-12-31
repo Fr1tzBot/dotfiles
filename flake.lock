@@ -3,27 +3,8 @@
     "apple-silicon": {
       "inputs": {
         "flake-compat": "flake-compat",
-        "nixpkgs": "nixpkgs"
-      },
-      "locked": {
-        "lastModified": 1798221530,
-        "narHash": "sha256-3F4XxyfwtBX5C6ZOpkOx0mJPeWGlezrLqaQdBNxfeGI=",
-        "owner": "nix-community",
-        "repo": "nixos-apple-silicon",
-        "rev": "e5d94979fb391482fa77bfc644cd4ead7cf256e8",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-community",
-        "repo": "nixos-apple-silicon",
-        "type": "github"
-      }
-    },
-    "apple-silicon_2": {
-      "inputs": {
-        "flake-compat": "flake-compat_2",
         "nixpkgs": [
-          "nixos-aurora",
+          "aurora",
           "nixpkgs"
         ]
       },
@@ -42,22 +23,28 @@
         "type": "github"
       }
     },
-    "flake-compat": {
+    "aurora": {
+      "inputs": {
+        "apple-silicon": "apple-silicon",
+        "nixpkgs": "nixpkgs",
+        "nuschtos-search": "nuschtos-search"
+      },
       "locked": {
-        "lastModified": 1761640442,
-        "narHash": "sha256-AtrEP6Jmdvrqiv4x2xa5mrtaIp3OEe8uBYCDZDS+hu8=",
-        "owner": "nix-community",
-        "repo": "flake-compat",
-        "rev": "4a56054d8ffc173222d09dad23adf4ba946c8884",
+        "lastModified": 1798515299,
+        "narHash": "sha256-3PvsdVDz9a4db3xDSUa4E8o0Qukj1XkzYjBmcvJx9DY=",
+        "owner": "aurora-silicon",
+        "repo": "nixos-aurora",
+        "rev": "dca4b06b41b67e2b4e531fac464476a0535f8874",
         "type": "github"
       },
       "original": {
-        "owner": "nix-community",
-        "repo": "flake-compat",
+        "owner": "aurora-silicon",
+        "ref": "channel-testing",
+        "repo": "nixos-aurora",
         "type": "github"
       }
     },
-    "flake-compat_2": {
+    "flake-compat": {
       "locked": {
         "lastModified": 1761640442,
         "narHash": "sha256-AtrEP6Jmdvrqiv4x2xa5mrtaIp3OEe8uBYCDZDS+hu8=",
@@ -97,11 +84,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798411770,
-        "narHash": "sha256-Fq6dx5k1qIfEomYQ8AI6b6bGb654LTu9h2vHEw7RZeE=",
+        "lastModified": 1798625128,
+        "narHash": "sha256-UJsOFe6Ii5MK8bjpIAvvWugGlc5MQIulBgBoJhVvVmI=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "3162f22b2dec3fb49ae04d8b03f50a3cc251f086",
+        "rev": "92be9b8251824b857fdc27ace1b413b00a3a53d3",
         "type": "github"
       },
       "original": {
@@ -113,12 +100,12 @@
     "ixx": {
       "inputs": {
         "flake-utils": [
-          "nixos-aurora",
+          "aurora",
           "nuschtos-search",
           "flake-utils"
         ],
         "nixpkgs": [
-          "nixos-aurora",
+          "aurora",
           "nuschtos-search",
           "nixpkgs"
         ]
@@ -136,24 +123,6 @@
         "ref": "v0.2.3",
         "repo": "ixx",
         "type": "github"
-      }
-    },
-    "linux-aurora": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1795153777,
-        "narHash": "sha256-M0RMZnYPRnkNzQcNRN99Iw30E220e7yxbzy80KT5ip4=",
-        "ref": "HEAD",
-        "rev": "ce3c5d3c95d223830edc7f722cccc726ec0f20d9",
-        "shallow": true,
-        "type": "git",
-        "url": "https://github.com/omacom/linux-aurora"
-      },
-      "original": {
-        "rev": "ce3c5d3c95d223830edc7f722cccc726ec0f20d9",
-        "shallow": true,
-        "type": "git",
-        "url": "https://github.com/omacom/linux-aurora"
       }
     },
     "luciole": {
@@ -175,47 +144,10 @@
         "type": "github"
       }
     },
-    "m1n1-aurora": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1794283363,
-        "narHash": "sha256-MDqdtFFP4Mo+aYYT51K2OcsAd93+6V1CIwciqfhHQXw=",
-        "owner": "omacom",
-        "repo": "m1n1",
-        "rev": "ba130ffbeeadaa35215ed88b07ebcee3199d0be7",
-        "type": "github"
-      },
-      "original": {
-        "owner": "omacom",
-        "repo": "m1n1",
-        "rev": "ba130ffbeeadaa35215ed88b07ebcee3199d0be7",
-        "type": "github"
-      }
-    },
-    "niri-git": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1798291244,
-        "narHash": "sha256-SQlTKDWJL3cQd9TWQCt2bkCI8V8WsCnc9tdD/CWl3ao=",
-        "owner": "niri-wm",
-        "repo": "niri",
-        "rev": "d6754e6ceac9fcbb19c7fd573799d457400b2a3e",
-        "type": "github"
-      },
-      "original": {
-        "owner": "niri-wm",
-        "repo": "niri",
-        "type": "github"
-      }
-    },
     "nix-index-database": {
       "inputs": {
         "nixpkgs": [
-          "nixos-aurora",
+          "aurora",
           "nuschtos-search",
           "nixpkgs"
         ]
@@ -231,26 +163,6 @@
       "original": {
         "owner": "Mic92",
         "repo": "nix-index-database",
-        "type": "github"
-      }
-    },
-    "nixos-aurora": {
-      "inputs": {
-        "apple-silicon": "apple-silicon_2",
-        "nixpkgs": "nixpkgs_3",
-        "nuschtos-search": "nuschtos-search"
-      },
-      "locked": {
-        "lastModified": 1798470960,
-        "narHash": "sha256-OTWhXFZCTJsq3x9bKORu8IOAOTceH6PSwm+AJ1YprPs=",
-        "owner": "aurora-silicon",
-        "repo": "nixos-aurora",
-        "rev": "9b182ad5210a88cffcb30b989e3ea1dc4e66a91c",
-        "type": "github"
-      },
-      "original": {
-        "owner": "aurora-silicon",
-        "repo": "nixos-aurora",
         "type": "github"
       }
     },
@@ -285,27 +197,11 @@
     },
     "nixpkgs_3": {
       "locked": {
-        "lastModified": 1797460341,
-        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
+        "lastModified": 1798585937,
+        "narHash": "sha256-cFFBlN1oB3vUYCTO5xXnLITRXejvLt/Nu7qx63hJFRs=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "nixos-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixpkgs_4": {
-      "locked": {
-        "lastModified": 1798271609,
-        "narHash": "sha256-RyqXT19cGiIB62mtaHsO+FqelbvC+LbF0q211xQyCxY=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "08188e72276848880a783b2a36619fe3766f3173",
+        "rev": "0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
         "type": "github"
       },
       "original": {
@@ -321,7 +217,7 @@
         "ixx": "ixx",
         "nix-index-database": "nix-index-database",
         "nixpkgs": [
-          "nixos-aurora",
+          "aurora",
           "nixpkgs"
         ]
       },
@@ -342,18 +238,10 @@
     },
     "root": {
       "inputs": {
-        "apple-silicon": "apple-silicon",
+        "aurora": "aurora",
         "home-manager": "home-manager",
-        "linux-aurora": "linux-aurora",
         "luciole": "luciole",
-        "m1n1-aurora": "m1n1-aurora",
-        "niri-git": "niri-git",
-        "nixos-aurora": "nixos-aurora",
-        "nixpkgs": "nixpkgs_4",
-        "nixpkgs-asahi": [
-          "apple-silicon",
-          "nixpkgs"
-        ],
+        "nixpkgs": "nixpkgs_3",
         "sops-nix": "sops-nix"
       }
     },

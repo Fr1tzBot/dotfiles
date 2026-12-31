@@ -30,7 +30,7 @@
             update_ms = 300;
             proc_sorting = "cpu direct";
             io_mode = true;
-            net_auto = false;
+            net_auto = true;
         };
     };
     services.tldr-update.period = "daily";

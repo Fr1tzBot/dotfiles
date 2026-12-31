@@ -96,7 +96,7 @@ in {
             }
         ];
 
-        sops.secrets = lib.genAttrs ["freakatronics_psk" "getawaybay_psk" "home_psk" "hotspot_psk" "eduroam_identity" "eduroam_password"] (_: {
+        sops.secrets = lib.genAttrs ["freakatronics_psk" "getawaybay_psk" "home_psk" "hotspot_psk" "lac_psk" "eduroam_identity" "eduroam_password"] (_: {
             sopsFile = ../../secrets/wifi.yaml;
         });
 
@@ -106,6 +106,7 @@ in {
                 GETAWAYBAY_PSK=${secret.getawaybay_psk}
                 HOME_PSK=${secret.home_psk}
                 HOTSPOT_PSK=${secret.hotspot_psk}
+                LAC_PSK=${secret.lac_psk}
             '';
             restartUnits = ["NetworkManager-ensure-profiles.service"];
         };
@@ -187,6 +188,26 @@ in {
                     auth-alg = "open";
                     key-mgmt = "wpa-psk";
                     psk = "$HOTSPOT_PSK";
+                };
+                ipv4.method = "auto";
+                ipv6 = {
+                    method = "auto";
+                    addr-gen-mode = "default";
+                };
+            };
+            profiles.LacLaBottom = {
+                connection = {
+                    id = "LacLaBottom";
+                    type = "wifi";
+                    autoconnect = "true";
+                };
+                wifi = {
+                    ssid = "LacLaBottom";
+                    mode = "infrastructure";
+                };
+                wifi-security = {
+                    key-mgmt = "wpa-psk";
+                    psk = "$LAC_PSK";
                 };
                 ipv4.method = "auto";
                 ipv6 = {
