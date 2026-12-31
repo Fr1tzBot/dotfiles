@@ -8,7 +8,6 @@
     hardware.graphics.enable = true;
 
     programs.niri.enable = true;
-    programs.niri.package = inputs.niri-git.packages.${pkgs.stdenv.hostPlatform.system}.niri;
     programs.obs-studio.enable = true;
     systemd.user.services.niri.enableDefaultPath = false;
 
@@ -16,7 +15,6 @@
         adw-gtk3
         ddcutil
         noctalia
-        xdg-user-dirs
     ];
 
     services.displayManager.noctalia-greeter = {

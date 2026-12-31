@@ -41,6 +41,21 @@
         mode = "0400";
         path = "/home/fritz/.ssh/id_ed25519";
     };
+    home-manager.users.fritz = {
+        home.file.".ssh/id_ed25519.pub".source = ./id_ed25519.pub;
+        # Pair new devices here, not in the lan-mouse GUI: this file is read-only
+        xdg.configFile."lan-mouse/config.toml".source = ./lan-mouse.toml;
+        # Remote control of the live niri session. Localhost only, no VNC auth: reach it through
+        # Remmina's SSH tunnel (ssh fritz@antilles.lan, VNC to 127.0.0.1:5900). Needs niri logged in.
+        services.wayvnc = {
+            enable = true;
+            autoStart = true;
+            settings = {
+                address = "127.0.0.1";
+                port = 5900;
+            };
+        };
+    };
 
     # Offload builds (e.g. git niri) to jesse. Key is root-only; nix-daemon reads it.
     sops.secrets.nix_builder_ssh_key = {};

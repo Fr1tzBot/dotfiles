@@ -2,74 +2,47 @@
     inputs = {
         nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-        apple-silicon.url = "github:nix-community/nixos-apple-silicon";
-
         home-manager.url = "github:nix-community/home-manager";
         home-manager.inputs.nixpkgs.follows = "nixpkgs";
-
-        nixpkgs-asahi.follows = "apple-silicon/nixpkgs";
 
         sops-nix.url = "github:Mic92/sops-nix";
         sops-nix.inputs.nixpkgs.follows = "nixpkgs";
 
         luciole.url = "github:noctalia-dev/luciole/cachix";
 
-        niri-git = {
-            url = "github:niri-wm/niri";
-            inputs.nixpkgs.follows = "nixpkgs";
-        };
-
-        # Touch ID userspace and the kernel's patched bindgen for modules/mesa. Not followed: its packages are
-        # built from its own nixpkgs and apple-silicon pins, as Aurora tests them.
-        nixos-aurora.url = "github:aurora-silicon/nixos-aurora";
-
-        # Kernel and m1n1 sources for modules/mesa, pinned by commit so `nix flake update` never moves them. Bump by
-        # editing the commit, then `nix flake lock`, rebuild and check Touch ID.
-        linux-aurora = {
-            url = "git+https://github.com/omacom/linux-aurora?rev=ce3c5d3c95d223830edc7f722cccc726ec0f20d9&shallow=1"; # integration/aurora-7.3, 2026-11-20
-            flake = false;
-        };
-        m1n1-aurora = {
-            url = "github:omacom/m1n1/ba130ffbeeadaa35215ed88b07ebcee3199d0be7"; # integration/aurora, 2026-11-10
-            flake = false;
-        };
+        aurora.url = "github:aurora-silicon/nixos-aurora/channel-testing";
     };
 
-    outputs = inputs @ {
-        nixpkgs,
-        nixpkgs-asahi,
-        apple-silicon,
-        ...
-    }: {
-        nixosConfigurations = {
+    outputs = inputs @ {nixpkgs, ...}: let
+        inherit (nixpkgs) lib;
+
+        # One entry per host; nixosConfigurations and the VM tests in checks are both built from it.
+        hosts = {
             # Desktop PC
-            antilles = nixpkgs.lib.nixosSystem {
+            antilles = {
                 system = "x86_64-linux";
-                specialArgs = {inherit inputs;};
                 modules = [
                     ./hosts/antilles
                     ./modules/home
                     ./modules/dev.nix
                     ./modules/desktop
+                    ./modules/obsidian-wiki
                 ];
             };
             # Main Laptop
-            botzRus2 = nixpkgs-asahi.lib.nixosSystem {
+            botzRus2 = {
                 system = "aarch64-linux";
-                specialArgs = {inherit inputs;};
+                nixpkgs = inputs.aurora.inputs.nixpkgs;
                 modules = [
-                    apple-silicon.nixosModules.default
                     ./hosts/botzRus2
                     ./modules/home
                     ./modules/dev.nix
                     ./modules/desktop
-                    ./modules/mesa
                 ];
             };
             # Octoprint PC
-            huyang = nixpkgs.lib.nixosSystem {
+            huyang = {
                 system = "x86_64-linux";
-                specialArgs = {inherit inputs;};
                 modules = [
                     ./hosts/huyang
                     ./modules/home
@@ -78,9 +51,8 @@
                 ];
             };
             # Remote build LXC
-            jesse = nixpkgs.lib.nixosSystem {
+            jesse = {
                 system = "x86_64-linux";
-                specialArgs = {inherit inputs;};
                 modules = [
                     ./hosts/jesse
                     ./modules/base
@@ -88,9 +60,8 @@
                 ];
             };
             # Cloud Replacement LXC
-            kickback = nixpkgs.lib.nixosSystem {
+            kickback = {
                 system = "x86_64-linux";
-                specialArgs = {inherit inputs;};
                 modules = [
                     ./hosts/kickback
                     ./modules/base
@@ -109,5 +80,23 @@
                 ];
             };
         };
+
+        mkSystem = _: host:
+            (host.nixpkgs or nixpkgs).lib.nixosSystem {
+                inherit (host) system modules;
+                specialArgs = {inherit inputs;};
+            };
+
+        # Boots a host's own configuration in a QEMU VM (tests/vm.nix). The LXC hosts can't boot as a VM, and
+        # botzRus2's Aurora kernel has no QEMU support, so only the bare-metal x86 hosts get one.
+        mkVmTest = name:
+            nixpkgs.legacyPackages.${hosts.${name}.system}.testers.runNixOSTest (import ./tests/vm.nix {
+                inherit inputs name;
+                inherit (hosts.${name}) modules;
+            });
+    in {
+        nixosConfigurations = lib.mapAttrs mkSystem hosts;
+
+        checks.x86_64-linux = lib.genAttrs ["antilles" "huyang"] mkVmTest;
     };
 }

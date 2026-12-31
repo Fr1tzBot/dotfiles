@@ -21,6 +21,7 @@ the `update` script updates package managers and other tools for various systems
     - `update` pulls the latest dotfiles from github
     - `deploy` deploys CLI configurations
     - `nixdeploy` deploys both CLI and desktop configurations on nixos
+    - `audit` lists files and state on a nixos host that the flake does not declare (`/etc`, stray root dirs, undeclared users and orphaned `/home` folders, `/var/lib` state no service claims, iwd networks joined by hand, docker containers outside oci-containers, home files not linked by home-manager, imperative nix profiles, channels and flatpaks). `dfm audit -h` for sections; run as `doas ~/bin/dfm audit` to include root-only paths (root's PATH has no `~/bin`)
 - CLI Program Support:
     - bash - aliases, various cli scripts, and PATH management for brew
     - cava - color gradient configuration
@@ -33,7 +34,6 @@ the `update` script updates package managers and other tools for various systems
     - standard desktop config
     - +widevine DRM configuration
     - +nixos-asahi-silicon base
-    - +mesa module
 - huyang - standard desktop config + octoprint server
 - jesse - LXC base config, standard cli config plus aarch64 support
 - kickback - LXC base config, standard cli config plus docker
@@ -59,6 +59,6 @@ the `update` script updates package managers and other tools for various systems
     - installs gui apps I use
     - pipewire for audio
     - sets up niri session with noctalia shell
-- ### mesa
-    - several pinned aurora-silicon packages needed to make touchID work
-    - to be packaged seperately later (see issue #19)
+- #### obsidian-wiki
+    - packages the [obsidian-wiki](https://github.com/Ar9av/obsidian-wiki) CLI, which is not in nixpkgs
+    - not in any shared module: add `./modules/obsidian-wiki` to a host's modules in `flake.nix` to install it
