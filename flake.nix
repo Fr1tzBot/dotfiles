@@ -10,7 +10,7 @@
 
         luciole.url = "github:noctalia-dev/luciole/cachix";
 
-        aurora.url = "github:aurora-silicon/nixos-aurora";
+        aurora.url = "github:aurora-silicon/nixos-aurora/channel-testing";
     };
 
     outputs = inputs @ {
