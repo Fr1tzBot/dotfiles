@@ -46,7 +46,13 @@
     fileSystems."/media/4tbRaid" = {
         device = "rex.tail8d4bf3.ts.net:/media/4tbRaid";
         fsType = "nfs";
-        options = ["x-systemd.automount" "noauto" "x-systemd.idle-timeout=600"];
+        options = [
+            "x-systemd.automount"
+            "noauto"
+            "x-systemd.idle-timeout=600"
+            "x-systemd.after=tailscaled.service"
+            "x-systemd.mount-timeout=15s"
+        ];
     };
     environment.sessionVariables.QT_QPA_PLATFORMTHEME = "xdgdesktopportal";
 
