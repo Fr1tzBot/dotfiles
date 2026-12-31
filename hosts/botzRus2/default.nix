@@ -21,14 +21,16 @@
 
     #Aurora-specific setup
     aurora.diag.enable = true;
-    aurora.flatpak.enable = false;
     aurora.fexMesa.enable = false;
+    aurora.flatpak.enable = false;
+    aurora.userpages.enable = false;
 
     # switch to Low Power Mode automatically on battery
     environment.etc."aurora/power-modes.conf".text = ''
         low_power_mode = battery
     '';
 
+    # The ESP is 499 MB and fills up at 5 Aurora entries
     boot.loader.systemd-boot.configurationLimit = lib.mkForce 3;
     boot.kernelParams = ["hid_apple.fnmode=2"];
 
