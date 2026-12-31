@@ -41,6 +41,9 @@ in {
         wants = ["network-online.target"];
         after = ["network-online.target"];
         environment.HOME = "/var/lib/cachix-push";
+        # Root opens the store directly, and cachix's Nix 2.34 then remounts the host's /nix/store rw (its unshare
+        # fails in the threaded GHC runtime and 2.34 doesn't check). Through the daemon, nothing remounts.
+        environment.NIX_REMOTE = "daemon";
         serviceConfig = {
             Type = "oneshot";
             StateDirectory = "cachix-push";

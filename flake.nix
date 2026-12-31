@@ -31,7 +31,8 @@
                 ];
             };
             # Main Laptop
-            botzRus2 = nixpkgs.lib.nixosSystem {
+            # Aurora caches x86 guest mesa against its own nixpkgs pin.
+            botzRus2 = inputs.aurora.inputs.nixpkgs.lib.nixosSystem {
                 system = "aarch64-linux";
                 specialArgs = {inherit inputs;};
                 modules = [

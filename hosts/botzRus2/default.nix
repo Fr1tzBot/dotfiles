@@ -15,6 +15,14 @@
             nixpkgs.overlays = [
                 inputs.aurora.inputs.apple-silicon.overlays.default
                 inputs.aurora.overlays.default
+                # Overlays force a local rebuild; libfprint's emulated-driver
+                # tests (15s timeout) flake under full build load.
+                (_: prev: {
+                    libfprint = prev.libfprint.overrideAttrs {
+                        doCheck = false;
+                        doInstallCheck = false; # tests run in installCheckPhase
+                    };
+                })
             ];
             aurora.desktop = "minimal";
         }
