@@ -13,15 +13,14 @@
         aurora.url = "github:aurora-silicon/nixos-aurora/channel-testing";
     };
 
-    outputs = inputs @ {
-        nixpkgs,
-        ...
-    }: {
-        nixosConfigurations = {
+    outputs = inputs @ {nixpkgs, ...}: let
+        inherit (nixpkgs) lib;
+
+        # One entry per host; nixosConfigurations and the VM tests in checks are both built from it.
+        hosts = {
             # Desktop PC
-            antilles = nixpkgs.lib.nixosSystem {
+            antilles = {
                 system = "x86_64-linux";
-                specialArgs = {inherit inputs;};
                 modules = [
                     ./hosts/antilles
                     ./modules/home
@@ -31,9 +30,9 @@
                 ];
             };
             # Main Laptop
-            botzRus2 = inputs.aurora.inputs.nixpkgs.lib.nixosSystem {
+            botzRus2 = {
                 system = "aarch64-linux";
-                specialArgs = {inherit inputs;};
+                nixpkgs = inputs.aurora.inputs.nixpkgs;
                 modules = [
                     ./hosts/botzRus2
                     ./modules/home
@@ -42,9 +41,8 @@
                 ];
             };
             # Octoprint PC
-            huyang = nixpkgs.lib.nixosSystem {
+            huyang = {
                 system = "x86_64-linux";
-                specialArgs = {inherit inputs;};
                 modules = [
                     ./hosts/huyang
                     ./modules/home
@@ -53,9 +51,8 @@
                 ];
             };
             # Remote build LXC
-            jesse = nixpkgs.lib.nixosSystem {
+            jesse = {
                 system = "x86_64-linux";
-                specialArgs = {inherit inputs;};
                 modules = [
                     ./hosts/jesse
                     ./modules/base
@@ -63,9 +60,8 @@
                 ];
             };
             # Cloud Replacement LXC
-            kickback = nixpkgs.lib.nixosSystem {
+            kickback = {
                 system = "x86_64-linux";
-                specialArgs = {inherit inputs;};
                 modules = [
                     ./hosts/kickback
                     ./modules/base
@@ -73,5 +69,23 @@
                 ];
             };
         };
+
+        mkSystem = _: host:
+            (host.nixpkgs or nixpkgs).lib.nixosSystem {
+                inherit (host) system modules;
+                specialArgs = {inherit inputs;};
+            };
+
+        # Boots a host's own configuration in a QEMU VM (tests/vm.nix). The LXC hosts can't boot as a VM, and
+        # botzRus2's Aurora kernel has no QEMU support, so only the bare-metal x86 hosts get one.
+        mkVmTest = name:
+            nixpkgs.legacyPackages.${hosts.${name}.system}.testers.runNixOSTest (import ./tests/vm.nix {
+                inherit inputs name;
+                inherit (hosts.${name}) modules;
+            });
+    in {
+        nixosConfigurations = lib.mapAttrs mkSystem hosts;
+
+        checks.x86_64-linux = lib.genAttrs ["antilles" "huyang"] mkVmTest;
     };
 }
