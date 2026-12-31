@@ -19,7 +19,16 @@
         }
     ];
 
-    # The ESP is 499 MB and each Aurora entry (63 MB kernel + 26 MB initrd) fills it at 5 entries
+    #Aurora-specific setup
+    aurora.diag.enable = true;
+    aurora.flatpak.enable = false;
+    aurora.fexMesa.enable = false;
+
+    # switch to Low Power Mode automatically on battery
+    environment.etc."aurora/power-modes.conf".text = ''
+        low_power_mode = battery
+    '';
+
     boot.loader.systemd-boot.configurationLimit = lib.mkForce 3;
     boot.kernelParams = ["hid_apple.fnmode=2"];
 

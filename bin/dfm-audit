@@ -43,7 +43,7 @@ VAR_CLAIMS=(
     "nixos:-" "sops-nix:-" "logrotate.status:logrotate.service"
     "NetworkManager:NetworkManager.service" "misc:NetworkManager.service" # misc holds dnsmasq.leases
     "fwupd:fwupd.service" "noctalia-greeter:greetd.service" "docker:docker.service"
-    "apple-sep-*:apple-sep.service" "aurora-sep-*:apple-sep.service" # modules/mesa: SEP and Touch ID state
+    "apple-sep-*:aurora-sep.service" "aurora-sep-*:aurora-sep.service" # Aurora: SEP and Touch ID state
     "iwd/eduroam.8021x:iwd-eduroam-provision.service" # modules/base/wifi.nix
 )
 HOME_IGNORE=(
