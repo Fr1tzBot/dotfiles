@@ -14,14 +14,19 @@
         mediaLocation = "/media/4tbRaid/Pictures/immich";
     };
 
-    # Grocy at http://kickback.lan (#66). LAN only: no ACME/TLS. Its state is one SQLite file in /var/lib/grocy.
+    # Grocy at http://kickback.lan:9283 (#66). LAN only: no ACME/TLS. Its state is one SQLite file in /var/lib/grocy.
     services.grocy = {
         enable = true;
         hostName = "kickback.lan";
         nginx.enableSSL = false;
         settings.calendar.firstDayOfWeek = 1; # Monday
     };
-    networking.firewall.allowedTCPPorts = [80];
+    # 9283 is the port grocy's common docker images publish
+    services.nginx.virtualHosts."kickback.lan".listen = [
+        {addr = "0.0.0.0"; port = 9283;}
+        {addr = "[::]"; port = 9283;}
+    ];
+    networking.firewall.allowedTCPPorts = [9283];
     # Unlike Immich (nightly dumps to the RAID), grocy has no backup of its own
     services.restic.backups.rex.paths = ["/var/lib/grocy"];
 }
