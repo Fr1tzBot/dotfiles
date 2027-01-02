@@ -36,7 +36,7 @@
 
     networking.hostName = "botzRus2";
     services.tailscale.enable = true;
-    networking.firewall.interfaces.tailscale0.allowedTCPPorts = [9100];
+    networking.firewall.interfaces.tailscale0.allowedTCPPorts = [9100 9256];
 
     environment.systemPackages = with pkgs; [
         prusa-slicer
