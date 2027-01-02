@@ -19,8 +19,25 @@ in {
         enabledCollectors = ["systemd" "processes"];
         openFirewall = false;
     };
+    #Process Exporter for per-program CPU/memory, grouped by program name
+    services.prometheus.exporters.process = {
+        enable = true;
+        port = 9256;
+        openFirewall = false;
+        # smaps is unreadable for other users' processes (always 0); per-thread series are mostly noise
+        extraFlags = ["--gather-smaps=false" "--threads=false"];
+        settings.process_names = [
+            {
+                name = "{{.Comm}}";
+                cmdline = [".+"];
+            }
+        ];
+    };
     # Home network only
-    networking.firewall.extraCommands = ''iptables -A nixos-fw -p tcp -s 192.168.1.0/24 --dport 9100 -j nixos-fw-accept'';
+    networking.firewall.extraCommands = ''
+        iptables -A nixos-fw -p tcp -s 192.168.1.0/24 --dport 9100 -j nixos-fw-accept
+        iptables -A nixos-fw -p tcp -s 192.168.1.0/24 --dport 9256 -j nixos-fw-accept
+    '';
 
     #Automatic Restic Backups to server
     services.restic.backups.rex = {
