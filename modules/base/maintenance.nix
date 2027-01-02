@@ -24,6 +24,8 @@ in {
         enable = true;
         port = 9256;
         openFirewall = false;
+        # smaps is unreadable for other users' processes (always 0); per-thread series are mostly noise
+        extraFlags = ["--gather-smaps=false" "--threads=false"];
         settings.process_names = [
             {
                 name = "{{.Comm}}";
