@@ -12,7 +12,7 @@
         jdt-language-server
         lua-language-server
         matlab-language-server
-        nil
+        nixd
         python314Packages.python-lsp-server
         rust-analyzer
         shellcheck

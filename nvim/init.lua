@@ -50,7 +50,7 @@ if vim.pack then
         { prog = "jdtls",                   lsp = "jdtls" },
         { prog = "lua-language-server",     lsp = "lua_ls" },
         { prog = "matlab-language-server",  lsp = "matlab_ls" },
-        { prog = "nil",                     lsp = "nil_ls" },
+        { prog = "nixd",                    lsp = "nixd" },
         { prog = "pylsp",                   lsp = "pylsp" },
         { prog = "rust-analyzer",           lsp = "rust_analyzer" },
         { prog = "slang-server",            lsp = "slang_server" }, --verilog completion (verible has none)
@@ -68,20 +68,26 @@ if vim.pack then
         cmd = { "verible-verilog-ls", "--indentation_spaces=4" },
     })
 
-    --Use Alejandra for nix formatting
-    vim.lsp.config('nil_ls', {
+    -- nixd: Alejandra formatting, plus nixpkgs/option completion evaluated from this flake.
+    -- Uses this host's nixosConfiguration, falling back to antilles on hosts not in the flake.
+    local flake = vim.fn.expand('~/Documents/dotfiles')
+    local nixos = string.format(
+        '(let f = builtins.getFlake "%s"; in f.nixosConfigurations."%s" or f.nixosConfigurations.antilles)',
+        flake, vim.fn.hostname())
+    vim.lsp.config('nixd', {
+        -- nvim logs all server stderr at ERROR; keep nixd's per-request info lines out of lsp.log
+        cmd = { 'nixd', '--log=error' },
         settings = {
-            ['nil'] = {
-                nix = {
-                    flake = {
-                        autoArchive = true,
-                    },
+            nixd = {
+                nixpkgs = { expr = nixos .. '.pkgs' },
+                options = {
+                    nixos = { expr = nixos .. '.options' },
+                    ['home-manager'] = { expr = nixos .. '.options.home-manager.users.type.getSubOptions []' },
                 },
                 formatting = {
                     command = {
                         'alejandra', '--quiet',
-                        '--experimental-config',
-                        vim.fn.expand('~/Documents/dotfiles/alejandra.toml'),
+                        '--experimental-config', flake .. '/alejandra.toml',
                         '-',
                     },
                 },
