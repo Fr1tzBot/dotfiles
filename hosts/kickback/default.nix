@@ -1,25 +1,12 @@
-{
-    modulesPath,
-    pkgs,
-    ...
-}: {
+{modulesPath, ...}: {
     imports = ["${modulesPath}/virtualisation/proxmox-lxc.nix"];
 
     networking.hostName = "kickback";
     proxmoxLXC.manageHostName = true;
     system.stateVersion = "26.05";
 
-    environment.systemPackages = with pkgs; [
-        docker-compose
-    ];
-
-    virtualisation.docker = {
-        enable = true;
-        autoPrune.enable = true;
-    };
-
-    # Immich, replacing the docker compose stack in /opt/immich (#49). The media stays where docker kept it; on its
-    # first start immich rewrites the stored /data/... paths to this location.
+    # Immich, formerly a docker compose stack (#49). The media stays where docker kept it; on its first start
+    # immich rewrote the stored /data/... paths to this location.
     services.immich = {
         enable = true;
         host = "::";
