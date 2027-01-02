@@ -23,8 +23,14 @@
     };
     # 9283 is the port grocy's common docker images publish
     services.nginx.virtualHosts."kickback.lan".listen = [
-        {addr = "0.0.0.0"; port = 9283;}
-        {addr = "[::]"; port = 9283;}
+        {
+            addr = "0.0.0.0";
+            port = 9283;
+        }
+        {
+            addr = "[::]";
+            port = 9283;
+        }
     ];
     networking.firewall.allowedTCPPorts = [9283];
     # Unlike Immich (nightly dumps to the RAID), grocy has no backup of its own
