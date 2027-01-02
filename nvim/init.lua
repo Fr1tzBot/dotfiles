@@ -75,6 +75,8 @@ if vim.pack then
         '(let f = builtins.getFlake "%s"; in f.nixosConfigurations."%s" or f.nixosConfigurations.antilles)',
         flake, vim.fn.hostname())
     vim.lsp.config('nixd', {
+        -- nvim logs all server stderr at ERROR; keep nixd's per-request info lines out of lsp.log
+        cmd = { 'nixd', '--log=error' },
         settings = {
             nixd = {
                 nixpkgs = { expr = nixos .. '.pkgs' },
