@@ -10,6 +10,7 @@
         inputs.aurora.nixosModules.installed
         ./hardware-configuration.nix
         ./widevine.nix
+        ../../modules/fingwit
         {
             nixpkgs.overlays = [
                 inputs.aurora.inputs.apple-silicon.overlays.default
