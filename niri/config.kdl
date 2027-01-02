@@ -72,6 +72,11 @@ output "Samsung Electric Company Odyssey G40B HCJX501308" {
     transform "normal"
 }
 
+output "Samsung Electric Company LS24HG30x H9DL600713" {
+    mode "1920x1080@200"
+    transform "normal"
+}
+
 
 // Settings that influence how windows are positioned and sized.
 // Find more information on the wiki:
@@ -143,7 +148,7 @@ layout {
         // - RGB hex: "#rgb", "#rgba", "#rrggbb", "#rrggbbaa"
         // - CSS-like notation: "rgb(255, 127, 0)", rgba(), hsl() and a few others.
 
-        // Color of the ring on the active monitor.
+        // Color of the ring on the active jonitor.
         // active-color "#7fc8ff"
 
         //Arch color with 50% transparency
